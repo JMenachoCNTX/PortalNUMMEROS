@@ -280,6 +280,11 @@
     // Pagadas sin factura (igual que CONTROL): N.º vacío, «Pago Retenido» o «Falta factura». Incluye las habilitadas por excepción
     // que se pagaron sin factura. «Mis facturas» quita las que ya tienen una factura subida, emitida por CONTAX o verificada.
     d.porEmitir = d.historial.filter(function (s) { var t = String(s.factura || '').trim(); return s.importe > 0 && (!t || /RETEN|FALTA/i.test(t)); });
+    // 3.37 · La Paz: plazo de 30 días desde el primer pago para abrir su NIT (la misma regla de CONTROL)
+    var lpz = /^(LPZ|LP|LA PAZ)$/i;
+    d.esLaPaz = l.some(function (s) { return lpz.test(String(s.ciudad || '').trim()); }) || lpz.test(String(d.ciudad || '').trim());
+    d.primerPago = l.filter(function (s) { return s.estado === 'pagado' && (Number(s.importe) || 0) > 0 && /^\d{4}-\d{2}-\d{2}/.test(String(s.fechaPago || '')); })
+      .map(function (s) { return String(s.fechaPago).slice(0, 10); }).sort()[0] || '';
     d.ultimaSemana = d.semanas[0] || null;
     d.habilitado = !(d.ultimaSemana && d.ultimaSemana.tipo === 'no_habilitado');
     d.resumen = { pendientes: { cantidad: d.pendientes.length, total: suma(d.pendientes) }, pagados: { cantidad: d.historial.length, total: suma(d.historial) } };
@@ -647,6 +652,39 @@
     return '<div class="aviso error">' + ic('alerta') + '<div><b>Tu pago de esta semana no está habilitado por la app</b>' +
       'No cumpliste con las horas mínimas de Yango esta semana. Si tienes pagos de semanas anteriores pendientes y emites tu factura, esos sí se te pagan.</div></div>';
   }
+  /* 3.37 · Cuenta regresiva del plazo para abrir el NIT (solo La Paz, desde su primer pago) */
+  function plazoNit() {
+    var d = S.datos, dias = C.plazoNitLaPaz || 30;
+    if (!d || !d.esLaPaz || !d.primerPago) return null;
+    var p = d.primerPago.split('-'), ini = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])), vence = new Date(ini.getTime()); vence.setDate(vence.getDate() + dias);
+    var hoy = new Date(); hoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    var f = function (x) { return String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0') + '/' + x.getFullYear(); };
+    return { quedan: Math.round((vence - hoy) / 864e5), vence: vence, venceTxt: f(vence), primerTxt: f(ini), dias: dias };
+  }
+  function alertaPlazoNit() {
+    var z = plazoNit(); if (!z) return '';
+    var d = S.datos, sinFac = (d.porEmitir || []), tieneNit = !!(S.perfil && S.perfil.nit);
+    if (tieneNit && !sinFac.length) return '';   // ya tiene NIT y todo facturado: nada que avisar
+    var total = Math.round(sinFac.reduce(function (t, s) { return t + s.importe; }, 0) * 100) / 100;
+    var regularizar = sinFac.length ? ' Además debes emitir la factura de ' + (sinFac.length === 1 ? 'el pago que recibiste' : 'los ' + sinFac.length + ' pagos que recibiste') + ' sin factura (' + bs(total) + ').' : '';
+    var boton = '<div class="acciones"><button class="btn chico" data-ir="facturas">' + ic('doc') + 'Subir mi factura</button></div>';
+    if (z.quedan >= 0) {
+      return '<div class="aviso alerta plazo-nit">' + ic('reloj') + '<div><b>' + (z.quedan === 0 ? 'Hoy vence tu plazo para abrir tu NIT' : 'Te ' + (z.quedan === 1 ? 'queda 1 día' : 'quedan ' + z.quedan + ' días') + ' para abrir tu NIT') + '</b>' +
+        '<span class="plazo-cuenta" data-vence="' + z.vence.getTime() + '"></span>' +
+        'Recibiste tu primer pago el ' + z.primerTxt + '. En La Paz se paga sin factura solo durante ' + z.dias + ' días, hasta el <b>' + z.venceTxt + '</b>. ' +
+        'Si para esa fecha no abriste tu NIT, <b>todos tus pagos quedarán retenidos</b> hasta que emitas tus facturas, y también deberás regularizar los pagos que recibiste sin factura.' + regularizar + boton + '</div></div>';
+    }
+    return '<div class="aviso error plazo-nit">' + ic('alerta') + '<div><b>Venció tu plazo para abrir tu NIT (' + z.venceTxt + ')</b>' +
+      'Tus pagos pendientes <b>quedan retenidos</b> hasta que emitas tu factura por cada semana.' + regularizar + ' Cuando tengas tu NIT, regístralo y sube tus facturas para volver a cobrar.' + boton + '</div></div>';
+  }
+  /* Cuenta regresiva en vivo (días, horas y minutos) */
+  setInterval(function () {
+    document.querySelectorAll('.plazo-cuenta[data-vence]').forEach(function (el) {
+      var ms = Number(el.getAttribute('data-vence')) + 864e5 - Date.now(); if (ms < 0) { el.textContent = ''; return; }
+      var dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+      el.textContent = dd + ' d ' + String(hh).padStart(2, '0') + ' h ' + String(mm).padStart(2, '0') + ' min';
+    });
+  }, 1000);
   function tarjetaPoliza() {
     var form = formulario('polizas');
     if (S.datos.poliza) {
@@ -673,7 +711,7 @@
     var tr = d.tramites || [];
     var enProceso = tr.filter(function (t) { return claseTramite(t) !== 'ok'; }).length;
     return '' +
-      alertaHabilitacion() +
+      alertaHabilitacion() + alertaPlazoNit() +
       '<div class="nm-inicio">' +
         '<section class="nm-inicio-hero"><div class="nm-patron" aria-hidden="true"></div>' +
           '<div class="nm-saludo"><small>Portal CONTAX</small><h1>Hola, ' + esc(primerNombre(d.nombre)) + '.</h1>' +
@@ -708,7 +746,7 @@
   PAGINAS.pendientes = function () {
     var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
     return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
-      alertaHabilitacion() +
+      alertaHabilitacion() + alertaPlazoNit() +
       '<div class="grid2">' +
         '<div class="card"><div class="h2">Datos para facturar</div>' +
           '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '">Copiar</button></div></div>' +

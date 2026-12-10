@@ -3,7 +3,9 @@
    Lo único que normalmente se cambia a mano está aquí.
    ══════════════════════════════════════════════════════════ */
 window.PORTAL = {
-  version: '3.36',
+  version: '3.37',
+  /* 3.37 · La Paz: días para abrir el NIT desde su primer pago (igual que CONTROL → La Paz · plazo NIT) */
+  plazoNitLaPaz: 30,
 
   /* true = el portal muestra «EN MANTENIMIENTO» y nadie entra (el equipo prueba con ?probar=1 en la dirección) */
   mantenimiento: false,
