@@ -656,6 +656,8 @@
   function plazoNit() {
     var d = S.datos, dias = C.plazoNitLaPaz || 30;
     if (!d || !d.esLaPaz || !d.primerPago) return null;
+    // 3.38 · Si ya emitió alguna factura tiene NIT: no le corre el plazo (como en CONTROL)
+    if ((d.historial || []).some(function (s) { var t = String(s.factura || '').trim(); return s.importe > 0 && t && !/RETEN|FALTA/i.test(t); })) return null;
     var p = d.primerPago.split('-'), ini = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])), vence = new Date(ini.getTime()); vence.setDate(vence.getDate() + dias);
     var hoy = new Date(); hoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
     var f = function (x) { return String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0') + '/' + x.getFullYear(); };
