@@ -12,6 +12,14 @@
   var SUGERENCIAS = ['¿Cuánto tengo por cobrar?', '¿A qué NIT emito mi factura?', '¿Cuándo me pagan?', '¿En qué estado está mi trámite?'];
 
   function bsTexto(n) { return N.bs(n); }
+  /* La IA termina con [WHATSAPP] cuando necesita a una persona: se quita la marca y se muestra el enlace */
+  var MARCA_WA = /\[\s*WHATSAPP\s*\]/gi;
+  function enlaceWa(pregunta) {
+    var d = S.datos || {};
+    var txt = 'Hola CONTAX, soy ' + (String(d.nombre || '').trim() || 'repartidor') + (d.id ? ' (ID de Yango ' + d.id + ')' : '') + '. Escribo desde el asistente del Portal.' +
+      (pregunta ? ' Mi consulta: ' + pregunta : '');
+    return '<a class="chat-wa" href="https://wa.me/' + esc(C.whatsappGeneral) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">💬 Hablar con una persona por WhatsApp</a>';
+  }
   /* Lo que el asistente sabe del repartidor (solo sus propios datos) */
   function contexto() {
     var d = S.datos || {}, p = S.publico || {}, r = d.resumen || {};
@@ -41,6 +49,8 @@
     (p.formularios || []).forEach(function (f) { l.push('Formulario disponible en "Mis trámites": ' + f.nombre + (f.descripcion ? ' (' + f.descripcion + ')' : '')); });
     l.push('Preguntas frecuentes:');
     (p.preguntas || []).forEach(function (c) { c.preguntas.forEach(function (q) { l.push('P: ' + q.p + ' R: ' + q.r); }); });
+    l.push('');
+    l.push('CUÁNDO PASAR A UNA PERSONA: si no puedes resolver la consulta con estos datos (falta el dato, es un reclamo, piden cambiar o corregir algo, o el repartidor pide hablar con una persona), dilo en una frase y termina tu respuesta con la marca [WHATSAPP] en una línea aparte. El portal la cambia por un botón para escribir a CONTAX por WhatsApp. No escribas el número ni la marca en otros casos.');
     l.push('Fecha de hoy: ' + new Date().toLocaleDateString('es-BO'));
     return l.join('\n');
   }
@@ -95,7 +105,7 @@
     c.innerHTML = '<div class="msg ia"><p>Hola' + (nombre ? ', ' + esc(nombre) : '') + '. Puedo ayudarte con tus pagos, facturas y trámites. ¿Qué necesitas saber?</p></div>' +
       (historial.length ? '' : '<div class="chat-sug">' + SUGERENCIAS.map(function (s) { return '<button type="button" data-sugerencia>' + esc(s) + '</button>'; }).join('') + '</div>') +
       historial.map(function (m) {
-        return '<div class="msg ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : '') + '">' + (m.rol === 'usuario' ? '<p>' + esc(m.texto) + '</p>' : N.formatoAviso(m.texto)) + '</div>';
+        return '<div class="msg ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : '') + '">' + (m.rol === 'usuario' ? '<p>' + esc(m.texto) + '</p>' : N.formatoAviso(m.texto)) + (m.wa ? enlaceWa(m.pregunta) : '') + '</div>';
       }).join('') +
       (ocupado ? '<div class="msg ia escribiendo"><span></span><span></span><span></span></div>' : '');
     c.scrollTop = c.scrollHeight;
@@ -104,7 +114,7 @@
   function enviar(texto) {
     texto = String(texto || '').trim();
     if (!texto || ocupado) return;
-    if (preguntasSesion >= MAX_SESION) { historial.push({ rol: 'asistente', texto: 'Llegaste al máximo de preguntas por hoy en esta sesión. Si necesitas más ayuda, escríbenos al WhatsApp ' + N.telVisible(C.whatsappGeneral) + '.', error: true }); pintar(); return; }
+    if (preguntasSesion >= MAX_SESION) { historial.push({ rol: 'asistente', texto: 'Llegaste al máximo de preguntas por hoy en esta sesión. Si necesitas más ayuda, escríbenos por WhatsApp.', error: true, wa: true, pregunta: texto }); pintar(); return; }
     preguntasSesion++;
     historial.push({ rol: 'usuario', texto: texto });
     ocupado = true; pintar();
@@ -117,10 +127,13 @@
         body: JSON.stringify({ mensajes: historial.filter(function (m) { return !m.error; }).slice(-8), contexto: contexto() })
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Error'); return j; }); });
     }).then(function (j) {
-      historial.push({ rol: 'asistente', texto: j.respuesta });
+      var bruto = String(j.respuesta || ''), pideWa = MARCA_WA.test(bruto);
+      MARCA_WA.lastIndex = 0;
+      var limpio = bruto.replace(MARCA_WA, '').trim() || 'Esto lo resuelve mejor una persona de CONTAX.';
+      historial.push({ rol: 'asistente', texto: limpio, wa: pideWa, pregunta: texto });
       registrar(texto, j.respuesta, j.tokens);
     }, function (e) {
-      historial.push({ rol: 'asistente', texto: (e && e.message && !/fetch|network|Failed/i.test(e.message)) ? e.message : 'No pude conectarme. Revisa tu internet e intenta de nuevo.', error: true });
+      historial.push({ rol: 'asistente', texto: (e && e.message && !/fetch|network|Failed/i.test(e.message)) ? e.message : 'No pude conectarme. Revisa tu internet e intenta de nuevo.', error: true, wa: true, pregunta: texto });
     }).then(function () { ocupado = false; pintar(); });
   }
 
