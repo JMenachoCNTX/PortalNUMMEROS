@@ -80,6 +80,31 @@ async function leerTodo() {
   return { login, pendientes, pagos, habilitados, asegurados, tramites };
 }
 
+/* v3.47 · Banco y cuenta de cada repartidor desde «BOL Registro Activación» (opcional) */
+async function leerBancos() {
+  const B = CFG.BANCOS; const mapa = new Map();
+  if (!B || !B.archivoId) return mapa;
+  const normal = t => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  const tablas = await leerRangos(B.archivoId, B.hojas.map(h => hoja(h) + '!A1:AM'), { opcional: true });
+  tablas.forEach(filas => {
+    let fe = -1;
+    for (let i = 0; i < Math.min(filas.length, 6); i++) { const e = (filas[i] || []).map(normal); if (e.some(x => /^ID\b/.test(x)) && e.some(x => /^BANCO$/.test(x))) { fe = i; break; } }
+    if (fe < 0) return;
+    const enc = filas[fe].map(normal), c = re => enc.findIndex(x => re.test(x));
+    const k = { id: c(/^ID\b/), banco: c(/^BANCO$/), cuenta: c(/^CTA|^CUENTA/), est: c(/^ESTADO$/) };
+    if (k.id < 0 || k.banco < 0 || k.cuenta < 0) return;
+    for (const f of filas.slice(fe + 1)) {
+      const id = String(f[k.id] == null ? '' : f[k.id]).trim().replace(/\.0+$/, '');
+      if (!/^\d{4,}$/.test(id)) continue;
+      if (k.est >= 0 && !/^ACTIVAD/.test(normal(f[k.est]))) continue;
+      const cta = String(f[k.cuenta] == null ? '' : f[k.cuenta]).replace(/\D/g, ''), banco = String(f[k.banco] == null ? '' : f[k.banco]).trim();
+      if (cta && banco) mapa.set(id, { banco: banco.slice(0, 60), cuenta: cta.slice(0, 30) });
+    }
+  });
+  log('Cuentas bancarias leídas: ' + mapa.size);
+  return mapa;
+}
+
 /* Migración única: las hojas Anuncios, Avisos, FAQ, ChatLog y AvisosLeidos del archivo
    CONTROL pasan a Firebase. Después de esto, esas hojas ya no se usan y se pueden borrar. */
 async function leerMigracion() {
@@ -423,6 +448,10 @@ async function principal() {
   const { repartidores, publico, avisosLog } = armar(tablas, CFG);
   avisosLog.forEach(a => console.log('::warning::' + a));
   log('Repartidores válidos: ' + repartidores.size);
+  try {
+    const bancos = await leerBancos();
+    for (const r of repartidores.values()) { const b = bancos.get(String(r.id)); if (b) { r.banco = b.banco; r.cuenta = b.cuenta; } }
+  } catch (e) { console.log('::warning::No se pudieron leer las cuentas bancarias: ' + e.message); }
 
   if (estado.total && repartidores.size < estado.total * CFG.MINIMO_REPARTIDORES) {
     throw new Error('BDYANGO trajo ' + repartidores.size + ' repartidores, antes había ' + estado.total +

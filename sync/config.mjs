@@ -104,3 +104,11 @@ export const USUARIOS_PRUEBA = [
   { id: '1234', celular: '78015123', nombre: 'USUARIO DE PRUEBA' }
 ];
 export const CORREO_ADMIN = 'admin@portalnummeros.app';
+
+/* v3.47 · Banco y N.º de cuenta del repartidor (se muestran en Reporte → Mis datos).
+   Salen de «BOL Registro Activación» (el mismo BDYango que usa CONTROL). Solo filas «Activado».
+   El archivo debe estar compartido como LECTOR con la cuenta de servicio del robot; si no, se salta sin romper nada. */
+export const BANCOS = {
+  archivoId: '18LUKvNl6FwiKap8j2HOpA8LsgCHuPXgqi5ZY6QALgBU',
+  hojas: ['Activation/Deactivation SCZ', 'Activation/Desactivation CBBA', 'Activation/Desactivation LPZ']
+};

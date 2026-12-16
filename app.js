@@ -793,6 +793,11 @@
   };
   DESPUES.inicio = function () { pintarCarrusel(); animarCifras(document.getElementById('pagina')); };
 
+  /* v3.47 · «SEM50G2026» → «50» (el banco escribe así la semana) */
+  function numSemana(x) {
+    var t = String(x == null ? '' : x).trim(), m = t.match(/SEM\D*0*(\d{1,2})/i) || t.match(/^\D*0*(\d{1,2})(?!\d)/);
+    return m ? m[1] : t.slice(0, 4);
+  }
   /* v3.43 · Recuadros que estaban en el inicio (en el celular salen en Pendientes) */
   function recuadrosCobro() {
     var d = S.datos, r = d.resumen || {}, pend = r.pendientes || { cantidad: 0, total: 0 }, pag = r.pagados || { cantidad: 0, total: 0 }, ultimo = (d.historial || [])[0];
@@ -834,7 +839,7 @@
         /* v3.44 · En el celular, cada semana es una fila limpia: semana, período e importe (sin «Pendiente» ni botón por fila) */
         (lista.length ? '<div class="pend-lista solo-movil">' + lista.map(function (p) {
             var u = String(p.estado || '').toUpperCase(), extra = !u.trim() || (/PENDIENTE/.test(u) && !/RECIB|ENVIADO|RETEN|OBSERV/.test(u)) ? '' : chipPendiente(p.estado), nota = p.tipo ? notaSemana(p) : '';
-            return '<div class="pend-fila"><span class="pend-sem"><small>Semana</small><b class="num">' + esc(p.semana) + '</b></span>' +
+            return '<div class="pend-fila"><span class="pend-sem"><small>Semana</small><b class="num">' + esc(numSemana(p.semana)) + '</b></span>' +
               '<span class="pend-info"><b>' + esc(p.rango) + '</b>' + (extra ? '<span>' + extra + '</span>' : '') + (nota ? '<small>' + esc(nota) + '</small>' : '') + '</span>' +
               '<span class="pend-imp num">' + bs(p.importe) + '</span></div>';
           }).join('') + '<div class="pend-total"><span>Total por cobrar</span><b class="num">' + bs(r.total) + '</b></div></div>' : '') +
@@ -945,8 +950,10 @@
       }).join('') + '</div>' +
       '<div class="grid2">' +
         '<div class="card"><div class="h2">Mis datos</div>' +
-          fila('Nombre', esc(d.nombre)) + fila('ID de Yango', '<span class="num">' + esc(d.id) + '</span>') +
-          fila('Celular', '<span class="num">' + esc(telVisible(d.celular || '')) + '</span>') +
+          fila('Nombre', esc(d.nombre)) +
+          /* v3.47 · Banco y cuenta (los copia el robot desde BDYango) en vez del ID y el celular */
+          fila('Banco', d.banco ? esc(d.banco) : '<span class="muted">Sin registrar</span>') +
+          fila('N.º de cuenta', d.cuenta ? '<span class="num">' + esc(d.cuenta) + '</span>' : '<span class="muted">Sin registrar</span>') +
           fila('Pago habilitado por la app', d.habilitado === false ? '<span class="chip mal">No habilitado</span>' : '<span class="chip ok">Habilitado</span>') +
           fila('Póliza de seguro', d.poliza ? '<span class="chip ok">Presentada</span>' : '<span class="chip pend">No presentada</span>') +
         '</div>' +
@@ -959,25 +966,25 @@
       '</div>' +
       '<div class="card"><div class="h2">Cobrado por mes <small>' + esc(R.nombrePeriodo) + '</small></div>' +
         (R.meses.length ? '<button type="button" class="grafico graf-ampliable" data-accion="grafGrande" aria-label="Ver el gráfico en pantalla completa"><canvas id="grafico" aria-label="Gráfico de lo cobrado por mes"></canvas><span class="graf-lupa">' + ic('ampliar') + 'Toca para ampliar</span></button>' +
-          '<div class="tabla-caja tabla-movil" style="margin-top:14px"><table><thead><tr><th>Mes</th><th class="num">Pagos</th><th class="monto">Total</th></tr></thead><tbody>' +
-          R.meses.slice().reverse().map(function (m) { return '<tr><td data-et="Mes"><b>' + m.nombre + '</b></td><td data-et="Pagos" class="num">' + m.pagos + '</td><td class="monto" data-et="Total">' + bs(m.total) + '</td></tr>'; }).join('') +
-          '</tbody></table></div>'
+          '<div class="tabla-caja rep-tabla" style="margin-top:16px"><table><thead><tr><th>Mes</th><th class="num">Pagos</th><th class="monto">Total</th></tr></thead><tbody>' +
+          R.meses.slice().reverse().map(function (m) { return '<tr><td><b>' + m.nombre + '</b></td><td class="num">' + m.pagos + '</td><td class="monto">' + bs(m.total) + '</td></tr>'; }).join('') +
+          '</tbody><tfoot><tr><td>Total</td><td class="num">' + R.cantidad + '</td><td class="monto">' + bs(R.total) + '</td></tr></tfoot></table></div>'
         : vacio('No hay pagos en este período', 'Prueba con "Todo".')) +
       '</div>' +
       '<div class="card"><div class="h2">Pagos pendientes <small>' + R.pendientes.length + '</small></div>' +
-        (R.pendientes.length ? '<div class="tabla-caja tabla-movil"><table><thead><tr><th>Semana</th><th>Período</th><th>Estado</th><th class="monto">Importe</th></tr></thead><tbody>' +
-          R.pendientes.map(function (p) { return '<tr><td data-et="Semana" class="num"><b>' + esc(p.semana) + '</b></td><td data-et="Período">' + esc(p.rango) + '</td><td data-et="Estado">' + chipPendiente(p.estado) + '</td><td class="monto" data-et="Importe">' + bs(p.importe) + '</td></tr>'; }).join('') +
-          '</tbody><tfoot><tr><td colspan="3">Total por cobrar</td><td class="monto" data-et="Total por cobrar">' + bs(R.totalPendiente) + '</td></tr></tfoot></table></div>'
+        (R.pendientes.length ? '<div class="tabla-caja rep-tabla"><table><thead><tr><th>Semana</th><th>Período</th><th class="monto">Importe</th><th>Estado</th></tr></thead><tbody>' +
+          R.pendientes.map(function (p) { return '<tr><td data-et="Semana" class="num"><b>' + esc(numSemana(p.semana)) + '</b></td><td data-et="Período">' + esc(p.rango) + '</td><td class="monto" data-et="Importe">' + bs(p.importe) + '</td><td data-et="Estado">' + chipPendiente(p.estado) + '</td></tr>'; }).join('') +
+          '</tbody><tfoot><tr><td colspan="2">Total por cobrar</td><td class="monto" data-et="Total por cobrar">' + bs(R.totalPendiente) + '</td><td></td></tr></tfoot></table></div>'
           : vacio('No tienes pagos pendientes')) +
       '</div>' +
       '<div class="card"><div class="h2">Pagos recibidos <small>' + R.cantidad + '</small></div>' +
-        (R.cantidad ? '<div class="tabla-caja tabla-movil"><table><thead><tr><th>Fecha de pago</th><th>Semana</th><th>Período</th><th class="monto">Importe</th></tr></thead><tbody>' +
-          R.historial.map(function (p) { return '<tr><td data-et="Fecha de pago"><b>' + esc(p.fechaPago) + '</b></td><td data-et="Semana" class="num">' + esc(p.semana) + '</td><td data-et="Período">' + esc(p.rango) + '</td><td class="monto" data-et="Importe">' + bs(p.importe) + '</td></tr>'; }).join('') +
-          '</tbody><tfoot><tr><td colspan="3">Total cobrado</td><td class="monto" data-et="Total cobrado">' + bs(R.total) + '</td></tr></tfoot></table></div>'
+        (R.cantidad ? '<div class="tabla-caja rep-tabla"><table><thead><tr><th>Fecha de pago</th><th>Semana</th><th class="rep-pc">Período</th><th class="monto">Importe</th></tr></thead><tbody>' +
+          R.historial.map(function (p) { return '<tr><td data-et="Fecha de pago"><b>' + esc(p.fechaPago) + '</b></td><td data-et="Semana" class="num">' + esc(numSemana(p.semana)) + '</td><td class="rep-pc" data-et="Período">' + esc(p.rango) + '</td><td class="monto" data-et="Importe">' + bs(p.importe) + '</td></tr>'; }).join('') +
+          '</tbody><tfoot><tr><td colspan="2">Total cobrado</td><td class="rep-pc"></td><td class="monto" data-et="Total cobrado">' + bs(R.total) + '</td></tr></tfoot></table></div>'
           : vacio('No hay pagos en este período')) +
       '</div>' +
       '<div class="card"><div class="h2">Trámites <small>' + R.tramites.length + '</small></div>' +
-        (R.tramites.length ? '<div class="tabla-caja tabla-movil"><table><thead><tr><th>Número</th><th>Tipo</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>' +
+        (R.tramites.length ? '<div class="tabla-caja rep-tabla"><table><thead><tr><th>Número</th><th>Tipo</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>' +
           R.tramites.map(function (t) { return '<tr><td data-et="Número"><b class="num">' + esc(t.numero) + '</b></td><td data-et="Tipo">' + esc(t.tipo) + '</td><td data-et="Fecha">' + esc(String(t.fecha || '').slice(0, 10)) + '</td><td data-et="Estado">' + chipEstado(t) + '</td></tr>'; }).join('') +
           '</tbody></table></div>' : vacio('No tienes trámites')) +
       '</div>';
@@ -995,6 +1002,25 @@
     dibujar();
   };
   /* v3.45 · Gráfico con degradado de marca, barras que crecen una tras otra y versión grande */
+  var BARRAS_3D = {
+    id: 'barras3d',
+    beforeDatasetsDraw: function (ch) {
+      var m = ch.getDatasetMeta(0); if (!m || !m.data) return;
+      var c = ch.ctx, prof = ch.options.prof3d || 10;
+      m.data.forEach(function (b) {
+        var p = b.getProps(['x', 'y', 'base', 'width'], true), x0 = p.x - p.width / 2, x1 = p.x + p.width / 2, y = p.y, base = p.base;
+        if (!(base - y > 1)) return;
+        c.save();
+        // sombra en el piso
+        c.fillStyle = 'rgba(5,31,32,.12)'; c.beginPath(); c.moveTo(x0 + 2, base); c.lineTo(x1, base); c.lineTo(x1 + prof * 1.8, base - prof * .6); c.lineTo(x0 + prof * 1.8, base - prof * .6); c.closePath(); c.fill();
+        // costado derecho
+        c.fillStyle = S.oscuro ? '#5E8C72' : '#0B2B26'; c.beginPath(); c.moveTo(x1, y); c.lineTo(x1 + prof, y - prof * .7); c.lineTo(x1 + prof, base - prof * .7); c.lineTo(x1, base); c.closePath(); c.fill();
+        // cara de arriba
+        c.fillStyle = S.oscuro ? '#FFFFFF' : '#8EB69B'; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + prof, y - prof * .7); c.lineTo(x1 + prof, y - prof * .7); c.lineTo(x1, y); c.closePath(); c.fill();
+        c.restore();
+      });
+    }
+  };
   function configGrafico(R, grande) {
     var css = getComputedStyle(document.body);
     var suave = css.getPropertyValue('--nm-suave').trim(), borde = css.getPropertyValue('--nm-borde').trim();
@@ -1009,9 +1035,12 @@
       data: {
         labels: R.meses.map(function (m) { return grande ? m.nombre : m.corto; }),
         datasets: [{ label: 'Cobrado', data: R.meses.map(function (m) { return Math.round(m.total * 100) / 100; }),
-          backgroundColor: degradado, hoverBackgroundColor: S.oscuro ? '#FFFFFF' : '#8EB69B', borderRadius: grande ? 10 : 8, borderSkipped: false, maxBarThickness: grande ? 64 : 42 }]
+          backgroundColor: degradado, hoverBackgroundColor: S.oscuro ? '#DAF1DE' : '#2E6B5A', borderRadius: 0, borderSkipped: false, maxBarThickness: grande ? 64 : 42, categoryPercentage: .62 }]
       },
+      plugins: [BARRAS_3D],
       options: {
+        prof3d: grande ? 16 : 11,
+        layout: { padding: { top: grande ? 18 : 12, right: grande ? 18 : 12 } },
         maintainAspectRatio: false,
         animation: { duration: 900, easing: 'easeOutQuart', delay: function (c) { return c.type === 'data' && c.mode === 'default' ? c.dataIndex * 90 : 0; } },
         animations: { y: { from: function (c) { return c.chart.scales.y ? c.chart.scales.y.getPixelForValue(0) : 0; } } },
@@ -1372,7 +1401,7 @@
   function cargarDemo() {
     var hoy = new Date();
     S.datos = {
-      id: '27391057', nombre: 'JUAN CARLOS PÉREZ ROCA', celular: leer('nm_ultimo_celular') || '59170000000',
+      id: '27391057', nombre: 'JUAN CARLOS PÉREZ ROCA', celular: leer('nm_ultimo_celular') || '59170000000', banco: 'BANCO GANADERO', cuenta: '1051234567',
       habilitado: true, poliza: false, actualizado: hoy.toISOString(),
       pendientes: [
         { semana: '41', rango: '06/10 al 12/10', importe: 415.2, estado: 'Pendiente' },
