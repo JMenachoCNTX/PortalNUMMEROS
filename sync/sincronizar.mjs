@@ -81,9 +81,35 @@ async function leerTodo() {
 }
 
 /* v3.47 · Banco y cuenta de cada repartidor desde «BOL Registro Activación» (opcional) */
+async function leerBancosControl(B) {
+  const mapa = new Map();
+  const app = initializeApp({ credential: cert(cuenta), projectId: B.controlProyecto }, 'control');
+  const dbC = getFirestore(app);
+  const q = await dbC.collection('padron').get();
+  q.forEach(d => {
+    let filas = []; try { filas = JSON.parse(d.data().filas || '[]'); } catch (e) { return; }
+    for (const x of filas) {
+      const cta = String(x.cuenta || '').replace(/\D/g, ''), banco = String(x.bancoTexto || '').trim();
+      if (x.id && cta && banco) mapa.set(String(x.id), { banco: banco.slice(0, 60), cuenta: cta.slice(0, 30) });
+    }
+  });
+  // Las cuentas corregidas a mano en CONTROL («Cuentas bancarias») mandan sobre BDYango
+  const man = await dbC.collection('cuentas').where('origen', '==', 'manual').get();
+  man.forEach(d => {
+    const x = d.data(), cta = String(x.cuenta || '').replace(/\D/g, ''), banco = String(x.banco || '').trim();
+    if (x.id && cta && banco) mapa.set(String(x.id), { banco: banco.slice(0, 60), cuenta: cta.slice(0, 30) });
+  });
+  log('Cuentas bancarias desde CONTROL: ' + mapa.size + ' (' + man.size + ' corregidas a mano)');
+  return mapa;
+}
 async function leerBancos() {
   const B = CFG.BANCOS; const mapa = new Map();
-  if (!B || !B.archivoId) return mapa;
+  if (!B) return mapa;
+  if (B.controlProyecto) {
+    try { const m = await leerBancosControl(B); if (m.size) return m; }
+    catch (e) { log('  (no se pudo leer CONTROL: ' + (e.code || '') + ' ' + String(e.message || e).slice(0, 200) + ')'); }
+  }
+  if (!B.archivoId) return mapa;
   const normal = t => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
   const tablas = await leerRangos(B.archivoId, B.hojas.map(h => hoja(h) + '!A1:AM'), { opcional: true });
   tablas.forEach(filas => {

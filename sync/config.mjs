@@ -106,9 +106,12 @@ export const USUARIOS_PRUEBA = [
 export const CORREO_ADMIN = 'admin@portalnummeros.app';
 
 /* v3.47 · Banco y N.º de cuenta del repartidor (se muestran en Reporte → Mis datos).
-   Salen de «BOL Registro Activación» (el mismo BDYango que usa CONTROL). Solo filas «Activado».
-   El archivo debe estar compartido como LECTOR con la cuenta de servicio del robot; si no, se salta sin romper nada. */
+   Si CONTROL no se puede leer, se intenta «BOL Registro Activación» (el mismo BDYango, solo filas «Activado»),
+   que debe estar compartido como LECTOR con la cuenta de servicio del robot. Si nada se puede leer, se salta sin romper nada. */
 export const BANCOS = {
+  /* Primero se lee la base propia de CONTROL (proyecto Firebase «control--nummeros»: colección `padron`,
+     que guarda BDYango, y `cuentas` con origen «manual», que manda). Solo lectura, ~10 documentos por vuelta. */
+  controlProyecto: 'control--nummeros',
   archivoId: '18LUKvNl6FwiKap8j2HOpA8LsgCHuPXgqi5ZY6QALgBU',
   hojas: ['Activation/Deactivation SCZ', 'Activation/Desactivation CBBA', 'Activation/Desactivation LPZ']
 };
