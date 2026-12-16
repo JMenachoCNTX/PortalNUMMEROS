@@ -124,7 +124,7 @@
   function campanaHdr() {
     var e = window.NM_NOTIF ? window.NM_NOTIF.estado() : 'sin-soporte';
     var falta = e === 'disponible' || e === 'bloqueadas' || e === 'instalar-iphone';
-    return '<button class="hdr-btn solo hdr-campana" data-ir="notificaciones" aria-label="Notificaciones" title="Notificaciones">' + ic('campana') + (falta ? '<em class="punto" aria-hidden="true"></em>' : '') + '</button>';
+    return '<button class="hdr-btn solo hdr-campana" data-accion="campana" aria-label="Notificaciones" title="Notificaciones">' + ic('campana') + (falta ? '<em class="punto" aria-hidden="true"></em>' : '') + '</button>';
   }
   function fechaTexto(f) {
     if (!f) return '';
@@ -501,6 +501,8 @@
     { id: 'notificaciones', t: 'Notificaciones', i: 'campana' },
     { id: 'instalar', t: 'Instalar en el celular', i: 'instalar' }
   ];
+  /* v3.44 · Segunda barra (arriba) en el celular con las pestañas que no entran abajo */
+  var SUBNAV = [['historial', 'Historial', 'historial'], ['reporte', 'Reporte', 'resumen'], ['documentos', 'Mis documentos', 'doc'], ['contacto', 'Nuestro contacto', 'contacto'], ['servicios', 'Ayuda con tu facturación', 'factura', 'servicios'], ['tutoriales', 'Tutoriales', 'video', 'tutoriales'], ['preguntas', 'Preguntas', 'preguntas'], ['instalar', 'Instalar', 'instalar']];
   var TABS = [
     { id: 'inicio', t: 'Inicio', i: 'inicio' },
     { id: 'guia', t: 'Guía', i: 'info', nuevo: true },
@@ -537,6 +539,7 @@
           campanaHdr() +
           '<button class="hdr-btn hdr-salir" data-accion="salir" aria-label="Salir" title="Salir">' + ic('salir') + '<span>Salir</span></button>' +
         '</div>' +
+        '<nav class="subnav" id="subnav" aria-label="Más secciones"></nav>' +
       '</header>' +
       '<div class="layout">' +
         '<nav class="nav" id="nav" aria-label="Menú"></nav>' +
@@ -628,10 +631,19 @@
       return '<button class="nav-link' + (S.pagina === m.id ? ' active' : '') + '" data-ir="' + m.id + '">' + ic(m.i) + '<span>' + m.t + '</span>' + c + '</button>';
     }).join('') +
       '<div class="nav-pie"><img src="marca/logos/nummeros-logotipo-firma-claro.svg" alt="NUMMEROS by CONTAX">Portal CONTAX · v' + esc(C.version) + '</div>';
+    var cb = document.querySelector('.hdr-campana'); if (cb) cb.classList.toggle('on', S.pagina === 'notificaciones');
+    var sn = document.getElementById('subnav');
+    if (sn) {
+      sn.innerHTML = SUBNAV.map(function (m) {
+        if (!seccionVisible(m[3])) return '';
+        return '<button class="' + (S.pagina === m[0] ? 'on' : '') + '" data-ir="' + m[0] + '">' + ic(m[2]) + '<span>' + m[1] + '</span></button>';
+      }).join('');
+      var act = sn.querySelector('.on'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
     var enMas = ['historial', 'documentos', 'reporte', 'preguntas', 'contacto', 'instalar', 'servicios', 'tutoriales'].indexOf(S.pagina) >= 0;
     document.getElementById('tabbar').innerHTML = TABS.map(function (t) {
       var on = t.id === S.pagina || (t.id === 'mas' && enMas);
-      var nuevo = t.nuevo && leer('nm_visto_' + t.id) !== '1' ? '<em class="tab-nuevo">Nuevo</em>' : '';
+      var nuevo = t.nuevo ? '<em class="tab-nuevo">Nuevo</em>' : '';
       return '<button class="' + (on ? 'on' : '') + '" ' + (t.id === 'mas' ? 'data-accion="mas"' : 'data-ir="' + t.id + '"') + '><i>' + ic(t.i) + nuevo + '</i>' + t.t + '</button>';
     }).join('');
   }
@@ -642,7 +654,6 @@
     pararCarrusel();
     if (S.grafico) { S.grafico.destroy(); S.grafico = null; }
     S.pagina = p;
-    if (p === 'guia') guardar('nm_visto_guia', '1');
     pintarMenus();
     var el = document.getElementById('pagina');
     el.innerHTML = PAGINAS[p]() + pie();
@@ -793,8 +804,8 @@
   function bloquesGuia() {
     return '<div class="grid2">' +
         '<div class="card"><div class="h2">Datos para facturar</div>' +
-          '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '">Copiar</button></div></div>' +
-          '<div class="dato"><span>NIT</span><div><b class="num">' + esc(C.facturacion.nit) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.nit) + '">Copiar</button></div></div>' +
+          '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '" aria-label="Copiar razón social" title="Copiar">' + ic('copiar') + '</button></div></div>' +
+          '<div class="dato"><span>NIT</span><div><b class="num">' + esc(C.facturacion.nit) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.nit) + '" aria-label="Copiar NIT" title="Copiar">' + ic('copiar') + '</button></div></div>' +
           '<div style="margin-top:14px"><button class="btn ancho" data-ir="facturas">' + ic('doc') + 'Subir mi factura</button></div>' +
         '</div>' +
         '<div class="card"><div class="h2">Cuándo se paga</div><ul class="reglas">' +
@@ -809,11 +820,18 @@
     var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
     return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
       alertaHabilitacion() + alertaPlazoNit() +
-      '<div class="solo-movil pend-kpis">' + recuadrosCobro() + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
+      '<div class="solo-movil pend-kpis">' + recuadrosCobro() + (lista.length ? '<button class="btn ancho pend-subir" data-ir="facturas">' + ic('subir') + 'Subir factura</button>' : '') + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
       '<div class="solo-pc">' + bloquesGuia() + '</div>' +
       '<div class="card"><div class="h2">Detalle <small>' + lista.length + ' semana' + (lista.length === 1 ? '' : 's') + '</small></div>' +
+        /* v3.44 · En el celular, cada semana es una fila limpia: semana, período e importe (sin «Pendiente» ni botón por fila) */
+        (lista.length ? '<div class="pend-lista solo-movil">' + lista.map(function (p) {
+            var u = String(p.estado || '').toUpperCase(), extra = !u.trim() || (/PENDIENTE/.test(u) && !/RECIB|ENVIADO|RETEN|OBSERV/.test(u)) ? '' : chipPendiente(p.estado), nota = p.tipo ? notaSemana(p) : '';
+            return '<div class="pend-fila"><span class="pend-sem"><small>Semana</small><b class="num">' + esc(p.semana) + '</b></span>' +
+              '<span class="pend-info"><b>' + esc(p.rango) + '</b>' + (extra ? '<span>' + extra + '</span>' : '') + (nota ? '<small>' + esc(nota) + '</small>' : '') + '</span>' +
+              '<span class="pend-imp num">' + bs(p.importe) + '</span></div>';
+          }).join('') + '<div class="pend-total"><span>Total por cobrar</span><b class="num">' + bs(r.total) + '</b></div></div>' : '') +
         (lista.length
-          ? '<div class="tabla-caja tabla-movil"><table><thead><tr><th>Semana</th><th>Período</th><th>Estado</th><th class="monto">Importe</th></tr></thead><tbody>' +
+          ? '<div class="tabla-caja tabla-movil solo-pc"><table><thead><tr><th>Semana</th><th>Período</th><th>Estado</th><th class="monto">Importe</th></tr></thead><tbody>' +
             lista.map(function (p) {
               return '<tr><td data-et="Semana"><b class="num">' + esc(p.semana) + '</b></td><td data-et="Período">' + esc(p.rango) + '</td>' +
                 '<td data-et="Estado">' + chipPendiente(p.estado) + (p.tipo && notaSemana(p) ? '<small class="muted" style="display:block;margin-top:4px">' + esc(notaSemana(p)) + '</small>' : '') +
@@ -823,6 +841,8 @@
           : vacio('No tienes pagos pendientes', 'Cuando registremos una semana nueva aparecerá aquí.')) +
       '</div>';
   };
+
+  DESPUES.pendientes = function () { animarCifras(document.querySelector('.pend-kpis')); };
 
   PAGINAS.historial = function () {
     var d = S.datos, lista = d.historial || [], r = (d.resumen || {}).pagados || { total: 0 };
@@ -1290,6 +1310,7 @@
     var acc = a.getAttribute('data-accion');
     if (acc === 'salir') { cerrarMas(); salir(); }
     else if (acc === 'mas') abrirMas();
+    else if (acc === 'campana') { cerrarMas(); ir(S.pagina === 'notificaciones' ? 'inicio' : 'notificaciones'); }
     else if (acc === 'cerrarMas') cerrarMas();
     else if (acc === 'recargar') location.reload();
     else if (acc === 'pdf') descargarPDF(a);

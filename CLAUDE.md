@@ -32,7 +32,7 @@ CONTAX (NUMMEROS by CONTAX), para los repartidores que cobra **MILTHAGOR S.R.L.*
 - **Reglas:** el robot de sincronización intenta publicar `firestore.rules` al cambiar; si no, se pegan a mano en la consola de Firebase (`portal-nummeros`).
 - **Apps Script viejo:** se pega a mano `apps-script-migracion/` y se crea una nueva versión de la implementación.
 - Aviso de nueva versión: `version-aviso.js` (copia del de `NUMMEROS_CRM`) muestra «Hay una nueva versión · Actualizar ahora» al publicar; no hay que tocar nada.
-- Versiones: `version` en `config.js` (hoy 3.43) y "(v3.x)" en el mensaje del commit.
+- Versiones: `version` en `config.js` (hoy 3.44) y "(v3.x)" en el mensaje del commit.
 
 ## Cuidados importantes
 - **El repositorio es PÚBLICO.** El `.json` de la cuenta de servicio y las claves van **solo** en GitHub → Settings → Secrets, nunca en archivos.
@@ -73,3 +73,8 @@ CONTAX (NUMMEROS by CONTAX), para los repartidores que cobra **MILTHAGOR S.R.L.*
   - Pendientes: arriba los recuadros Por cobrar, Último pago y Total cobrado (`recuadrosCobro`) y un acceso a la Guía; en la compu sigue mostrando los bloques de la Guía.
   - «Más» en mosaico (Nuestro contacto destacado, Historial, Reporte, Mis documentos, Preguntas, Instalar…), sin modo oscuro, salir ni notificaciones (ya están arriba).
   - Botón del asistente: círculo de marca con aro, solo el ícono.
+- **3.44 · Celular (16/12/2026):**
+  - Segunda barra de menú arriba (`#subnav`, dentro del `.hdr`, verde oscuro y deslizable; lista `SUBNAV`): Historial, Reporte, Mis documentos, Nuestro contacto, Preguntas, Instalar (y Servicios/Tutoriales si están visibles). «Más» sigue abajo.
+  - La etiqueta «Nuevo» de Guía se ve siempre. La campana (`data-accion="campana"`) abre Notificaciones y, si ya está ahí, vuelve al Inicio.
+  - Pendientes: los recuadros vuelven a tener las cifras animadas (`DESPUES.pendientes` → `animarCifras`), botón «Subir factura» y un detalle nuevo (`.pend-lista`): semana en un recuadro, período e importe, sin el chip «Pendiente» (solo sale si es otro estado, como «Factura recibida» o «Falta factura») y sin «Adjuntar factura» en cada fila; total en una franja oscura. La tabla de antes sigue en la compu.
+  - Botones de copiar (Guía y Facturas) solo con el ícono. Mis facturas ya no muestra «Datos para facturar» en el celular (están en la Guía).

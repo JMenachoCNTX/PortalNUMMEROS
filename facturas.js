@@ -108,7 +108,8 @@
             libres.length ? formulario(libres) :
             N.vacio(pend.length || ((S.datos || {}).porEmitir || []).length ? 'Todos tus pagos ya tienen factura' : 'No tienes semanas pendientes', 'Cuando registremos una semana nueva podrás subir su factura aquí.')) +
         '</div>' +
-        '<div class="card"><div class="h2">Datos para facturar</div>' +
+        /* v3.44 · En el celular los datos para facturar están en la Guía */
+        '<div class="card solo-pc"><div class="h2">Datos para facturar</div>' +
           '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '">Copiar</button></div></div>' +
           '<div class="dato"><span>NIT</span><div><b class="num">' + esc(C.facturacion.nit) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.nit) + '">Copiar</button></div></div>' +
           '<ul class="reglas" style="margin-top:12px">' +

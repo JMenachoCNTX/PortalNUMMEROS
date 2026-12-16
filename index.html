@@ -727,6 +727,39 @@ body.dark-mode .mas-item.destacado{background:var(--verde-700);border-color:var(
   body.dark-mode .chat-btn::after{background:#235347;border-color:#8EB69B}
   #nmAvisos{bottom:calc(146px + env(safe-area-inset-bottom))}
 }
+
+/* ══ v3.44 · Celular: segunda barra arriba, Pendientes más limpio y copiar con ícono ══ */
+.copiar{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:var(--verde-100);border-color:var(--verde-300);color:var(--verde-700);vertical-align:middle;transition:background .15s,transform .15s}
+.copiar .ic{width:16px;height:16px}
+.copiar:hover{background:#CBEAD2;transform:translateY(-1px)}
+body.dark-mode .copiar{background:var(--nm-campo);border-color:var(--verde-700);color:var(--verde-300)}
+.subnav{display:none}
+@media (max-width:860px){
+  .hdr{flex-wrap:wrap;row-gap:6px;padding-bottom:0}
+  .subnav{display:flex;order:9;width:calc(100% + 24px);margin:0 -12px;gap:6px;padding:7px 12px;overflow-x:auto;scrollbar-width:none;background:var(--verde-900);-webkit-overflow-scrolling:touch}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(142,182,155,.28);background:rgba(142,182,155,.1);color:var(--verde-100);border-radius:999px;padding:6px 12px 6px 8px;font:600 12.5px var(--nm-display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+  .subnav button .ic{width:16px;height:16px;color:var(--verde-300)}
+  .subnav button.on{background:var(--verde-100);border-color:var(--verde-100);color:var(--verde-800)}
+  .subnav button.on .ic{color:var(--verde-700)}
+  .hdr-campana.on{background:var(--verde-700);border-color:var(--verde-700);color:#fff}
+  .pg-inicio .nm-inicio-foto,.pg-inicio .carrusel{height:calc((100dvh - 64px - 46px - 64px - 56px - env(safe-area-inset-bottom)) / 2)}
+  .pend-subir{margin:10px 0 0;min-height:48px;font-size:16px}
+  .pend-lista{margin:-4px 0 0}
+  .pend-fila{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--nm-borde)}
+  .pend-sem{flex:none;width:58px;height:58px;border-radius:16px;background:var(--verde-100);color:var(--verde-800);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .pend-sem small{font:600 9.5px var(--nm-display);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+  .pend-sem b{font:700 24px var(--nm-display);margin-top:2px}
+  body.dark-mode .pend-sem{background:var(--nm-campo);color:var(--verde-100)}
+  .pend-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .pend-info>b{font:600 15px var(--nm-display);letter-spacing:.01em}
+  .pend-info small{font-size:12px;color:var(--nm-suave);line-height:1.35}
+  .pend-imp{flex:none;font:700 18px var(--nm-display);text-align:right}
+  .pend-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--verde-900);color:#fff}
+  .pend-total span{font:600 14px var(--nm-display);letter-spacing:.04em;color:var(--verde-300)}
+  .pend-total b{font:700 22px var(--nm-display)}
+  body.dark-mode .pend-total{background:var(--verde-700)}
+}
 </style>
 <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Telegram) -->
 <meta property="og:type" content="website">
@@ -749,16 +782,16 @@ body.dark-mode .mas-item.destacado{background:var(--verde-700);border-color:var(
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.43"></script>
+<script src="config.js?v=3.44"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.43"></script>
-<script src="facturas.js?v=3.43"></script>
-<script src="documentos.js?v=3.43"></script>
-<script src="chat.js?v=3.43"></script>
-<script src="notificaciones.js?v=3.43"></script>
+<script src="app.js?v=3.44"></script>
+<script src="facturas.js?v=3.44"></script>
+<script src="documentos.js?v=3.44"></script>
+<script src="chat.js?v=3.44"></script>
+<script src="notificaciones.js?v=3.44"></script>
 <script src="version-aviso.js" defer></script>
 </body>
 </html>
