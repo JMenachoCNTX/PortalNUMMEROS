@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vista en celular, tablet y compu · Portal CONTAX</title>
+<link rel="icon" type="image/svg+xml" href="marca/iconos/icono-pestana.svg">
+<style>
+@font-face{font-family:'Akshar';font-weight:700;src:url(marca/fuentes/Akshar-700.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#051F20;color:#DAF1DE;font:14px 'Century Gothic','Avenir Next',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.barra{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#0B2B26;border-bottom:1px solid #163832;flex-wrap:wrap}
+.barra h1{font:700 18px Akshar,sans-serif;letter-spacing:.02em;margin-right:auto}
+.barra h1 small{font:400 12px 'Century Gothic',sans-serif;color:#8EB69B;margin-left:8px}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#163832}
+.seg button,.btn{border:0;border-radius:999px;padding:7px 14px;font:600 13px 'Century Gothic',sans-serif;cursor:pointer;background:transparent;color:#DAF1DE}
+.seg button.on{background:#8EB69B;color:#051F20}
+.btn{background:#235347}.btn:hover{background:#2E6B5A}
+.zona{flex:1;display:flex;align-items:flex-start;justify-content:center;gap:28px;padding:18px;overflow:auto}
+.disp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.disp b{font:700 14px Akshar,sans-serif;letter-spacing:.04em;color:#8EB69B}
+.marco{position:relative;flex:none;border-radius:22px;background:#000;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.marco.compu{border-radius:12px}
+.caja{position:relative;overflow:hidden;border-radius:14px;background:#fff}
+.marco.compu .caja{border-radius:6px}
+iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.nota{padding:6px 18px 10px;font-size:12px;color:#8EB69B;text-align:center}
+</style>
+</head>
+<body>
+<div class="barra">
+  <h1>Portal CONTAX en 3 pantallas <small>misma página, tres tamaños</small></h1>
+  <div class="seg" id="modo"><button data-m="demo" class="on">Datos de ejemplo</button><button data-m="real">Mis datos reales</button></div>
+  <div class="seg" id="ver"><button data-v="todos" class="on">Las 3</button><button data-v="celular">Celular</button><button data-v="tablet">Tablet</button><button data-v="compu">Compu</button></div>
+  <button class="btn" id="recargar">↻ Recargar</button>
+</div>
+<div class="zona" id="zona"></div>
+<div class="nota">Con «Mis datos reales» entra una vez en cualquiera de las pantallas y toca «↻ Recargar»: las otras dos se abren con la misma sesión.</div>
+<script>
+(function () {
+  var DISP = [
+    { id: 'celular', t: 'Celular', w: 390, h: 844 },
+    { id: 'tablet', t: 'Tablet', w: 820, h: 1180 },
+    { id: 'compu', t: 'Compu', w: 1440, h: 900 }
+  ];
+  var S = { modo: 'demo', ver: 'todos' };
+  var zona = document.getElementById('zona');
+  function url() { return 'index.html' + (S.modo === 'demo' ? '?demo' : ''); }
+  function pintar() {
+    var lista = DISP.filter(function (d) { return S.ver === 'todos' || S.ver === d.id; });
+    var W = zona.clientWidth - 36 - (lista.length - 1) * 28 - lista.length * 20, H = zona.clientHeight - 36 - 30 - 20;
+    var anchos = lista.reduce(function (a, d) { return a + d.w; }, 0), alto = Math.max.apply(null, lista.map(function (d) { return d.h; }));
+    var k = Math.min(1, W / anchos, H / alto);
+    zona.innerHTML = '';
+    lista.forEach(function (d) {
+      var el = document.createElement('div'); el.className = 'disp';
+      el.innerHTML = '<b>' + d.t + ' · ' + d.w + '×' + d.h + '</b><div class="marco ' + d.id + '"><div class="caja" style="width:' + Math.round(d.w * k) + 'px;height:' + Math.round(d.h * k) + 'px"><iframe title="' + d.t + '" src="' + url() + '" style="width:' + d.w + 'px;height:' + d.h + 'px;transform:scale(' + k + ')"></iframe></div></div>';
+      zona.appendChild(el);
+    });
+  }
+  function grupo(id, campo) {
+    document.getElementById(id).onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      S[campo] = b.dataset.m || b.dataset.v; pintar();
+    };
+  }
+  grupo('modo', 'modo'); grupo('ver', 'ver');
+  document.getElementById('recargar').onclick = pintar;
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(pintar, 250); });
+  pintar();
+})();
+</script>
+</body>
+</html>

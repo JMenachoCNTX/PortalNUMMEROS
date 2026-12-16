@@ -626,6 +626,27 @@ body.dark-mode .nm-skel .sk-cab{background:var(--verde-950)}
 body.dark-mode .nm-skel .sk{background:linear-gradient(90deg,#123630 0%,#1B463D 40%,#123630 80%);background-size:300% 100%}
 @keyframes nmSk{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.nm-skel .sk,.toast.nm-av u{animation:none}}
+
+/* ══ v3.42 · Barra de menú oscura (lateral y la de abajo en el celular) ══ */
+.nav{background:var(--verde-900);border-right:1px solid rgba(142,182,155,.12)}
+.nav-sec{color:var(--verde-300);opacity:.85}
+.nav .nav-link{color:var(--verde-100)}
+.nav .nav-link>.ic{background:rgba(142,182,155,.13);color:var(--verde-100)}
+.nav .nav-link:hover,body.dark-mode .nav .nav-link:hover{background:rgba(142,182,155,.12)}
+.nav .nav-link.active,.nav .nav-link.active:hover,body.dark-mode .nav .nav-link.active,body.dark-mode .nav .nav-link.active:hover{background:var(--verde-100);color:var(--verde-800);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.nav .nav-link.active>.ic,body.dark-mode .nav .nav-link.active>.ic{background:var(--verde-700);color:#fff}
+.nav .nav-link .cuenta{background:rgba(142,182,155,.22);color:var(--verde-100)}
+.nav .nav-link.active .cuenta{background:var(--verde-700);color:#fff}
+.nav-pie{border-top-color:rgba(142,182,155,.18);color:var(--verde-300)}
+.nav::-webkit-scrollbar{width:8px}.nav::-webkit-scrollbar-thumb{background:rgba(142,182,155,.25);border-radius:8px}
+@media (max-width:860px){
+  .tabbar{background:var(--verde-900);border-top-color:rgba(142,182,155,.15)}
+  .tabbar button{color:var(--verde-300)}
+  .tabbar button.on{color:var(--verde-100)}
+  .tabbar button.on i,body.dark-mode .tabbar button.on i{background:var(--verde-700);color:#fff}
+  .id-movil{background:var(--verde-800);border-top:1px solid rgba(142,182,155,.15)}
+  body.dark-mode .id-movil{background:var(--verde-800)}
+}
 </style>
 <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Telegram) -->
 <meta property="og:type" content="website">
@@ -648,16 +669,16 @@ body.dark-mode .nm-skel .sk{background:linear-gradient(90deg,#123630 0%,#1B463D 
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.41"></script>
+<script src="config.js?v=3.42"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.41"></script>
-<script src="facturas.js?v=3.41"></script>
-<script src="documentos.js?v=3.41"></script>
-<script src="chat.js?v=3.41"></script>
-<script src="notificaciones.js?v=3.41"></script>
+<script src="app.js?v=3.42"></script>
+<script src="facturas.js?v=3.42"></script>
+<script src="documentos.js?v=3.42"></script>
+<script src="chat.js?v=3.42"></script>
+<script src="notificaciones.js?v=3.42"></script>
 <script src="version-aviso.js" defer></script>
 </body>
 </html>
