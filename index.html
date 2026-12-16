@@ -780,6 +780,66 @@ body.dark-mode .tg-card{border-color:rgba(34,158,217,.35)}
 .graf-full-x{width:42px;height:42px;border-radius:50%;border:0;background:var(--verde-900);color:#fff;font-size:24px;line-height:1;cursor:pointer;flex:none}
 .graf-full-cv{position:relative;flex:1;min-height:0}
 @media (prefers-reduced-motion:reduce){.graf-lupa,.graf-full{animation:none}}
+
+/* ══ v3.46 · Componentes del manual NUMMEROS: cifra en relieve, botón de acción, etiquetas por rubro, infografía de pasos y esqueleto de tarjeta ══ */
+/* Cifra en relieve: placa oscura con degradado, filo de luz y sombra larga en diagonal */
+.nm-kpi.nm-relieve{background:linear-gradient(225deg,#1F4A40 0%,#0B2B26 70%);border:0;color:#DAF1DE;box-shadow:-10px 14px 28px rgba(5,31,32,.35),inset 1px -1px 0 rgba(255,255,255,.06),inset -1px 1px 0 rgba(255,255,255,.28)}
+.nm-kpi.nm-relieve::before{background:linear-gradient(90deg,#8EB69B,#DAF1DE)}
+.nm-kpi.nm-relieve::after{content:"";position:absolute;right:-30px;bottom:-60px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(142,182,155,.22),transparent 65%);pointer-events:none}
+.nm-kpi.nm-relieve small{color:#8EB69B;font:600 11.5px var(--nm-display);letter-spacing:.16em;text-transform:uppercase}
+.nm-kpi.nm-relieve b{color:#DAF1DE;text-shadow:-1px 1px 0 #7FAE92,-2px 2px 0 rgba(0,0,0,.35),-4px 5px 10px rgba(0,0,0,.45)}
+.nm-kpi.nm-relieve em{color:#B9D7C2}
+body.dark-mode .nm-kpi.nm-relieve{background:linear-gradient(225deg,#235347 0%,#0B2B26 75%)}
+.pend-total{background:linear-gradient(225deg,#1F4A40,#0B2B26 70%);box-shadow:-8px 12px 24px rgba(5,31,32,.3),inset -1px 1px 0 rgba(255,255,255,.25)}
+.pend-total b{text-shadow:-1px 1px 0 #7FAE92,-3px 4px 8px rgba(0,0,0,.45)}
+/* Botón de acción en relieve (versión clara del manual) */
+.btn.nm-accion{background:linear-gradient(225deg,#2E6B5A 0%,#163832 85%);border:0;color:#fff;font-family:var(--nm-display);font-weight:700;letter-spacing:.03em;box-shadow:-6px 9px 18px rgba(22,56,50,.32),inset -1px 1px 0 rgba(255,255,255,.35),inset 1px -1px 0 rgba(0,0,0,.2);text-shadow:-1px 1px 0 rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn.nm-accion:hover{transform:translate(1px,-2px);box-shadow:-9px 13px 24px rgba(22,56,50,.36),inset -1px 1px 0 rgba(255,255,255,.4)}
+.btn.nm-accion:active{transform:translate(-1px,1px);box-shadow:-2px 3px 8px rgba(22,56,50,.3),inset -1px 1px 0 rgba(255,255,255,.3)}
+body.dark-mode .btn.nm-accion{background:linear-gradient(225deg,#FFFFFF,#DAF1DE 80%);color:#0B2B26;text-shadow:none;box-shadow:-6px 9px 18px rgba(0,0,0,.45),inset -1px 1px 0 #fff}
+/* Etiquetas por rubro: píldoras oscuras en relieve */
+.faq-cat,.wa-card .et{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:6px 14px;border-radius:999px;background:linear-gradient(225deg,#1F4A40,#0B2B26 75%);color:#DAF1DE;font:600 11.5px var(--nm-display);letter-spacing:.12em;box-shadow:-4px 6px 12px rgba(5,31,32,.25),inset -1px 1px 0 rgba(255,255,255,.25)}
+.faq-cat{margin:20px 0 10px}
+.tg-card .et{background:linear-gradient(225deg,#2AABEE,#1B7FB5 80%);color:#fff}
+/* Infografía de pasos */
+.nm-pasos{list-style:none;margin:4px 0 0;padding:0;position:relative;display:flex;flex-direction:column;gap:14px}
+.nm-pasos::before{content:"";position:absolute;left:25px;top:22px;bottom:22px;width:8px;border-radius:999px;background:linear-gradient(180deg,#8EB69B,#235347);box-shadow:inset 0 0 0 2px var(--nm-superficie)}
+.nm-pasos li{position:relative;display:flex;align-items:center;gap:14px}
+.nm-paso-n{flex:none;position:relative;z-index:1;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(225deg,#1F4A40,#0B2B26 75%);color:#DAF1DE;font:700 22px var(--nm-display);text-shadow:-1px 1px 0 #7FAE92,-3px 4px 6px rgba(0,0,0,.5);box-shadow:-6px 9px 16px rgba(5,31,32,.3),inset -1px 1px 0 rgba(255,255,255,.3)}
+.nm-pasos li div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nm-pasos li b{font:700 17px var(--nm-display);letter-spacing:.01em}
+.nm-pasos li small{font-size:13.5px;color:var(--nm-suave);line-height:1.4}
+.nm-pasos li small b{font:inherit;font-weight:700;color:var(--nm-texto)}
+.nm-pasos-nota{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--verde-100);color:var(--verde-800);font-size:13px;line-height:1.45}
+.nm-pasos-nota .ic{flex:none;width:18px;height:18px;margin-top:1px}
+body.dark-mode .nm-pasos-nota{background:var(--nm-campo);color:var(--verde-100)}
+/* Esqueleto de tarjeta (manual) */
+.nm-esqueleto{background:var(--nm-superficie);border:1px solid var(--nm-borde);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.nm-linea{display:block;height:13px;border-radius:7px;position:relative;overflow:hidden;background:var(--verde-100)}
+body.dark-mode .nm-linea{background:var(--nm-campo)}
+.nm-linea.alta{height:30px;width:52%}.nm-linea.corta{width:38%}.nm-linea.media{width:72%}
+.nm-fila-esq{display:flex;gap:12px;align-items:center}
+.nm-fila-esq .nm-linea{flex:1}.nm-fila-esq .nm-linea.corta{flex:0 0 26%}
+.nm-linea::after{content:"";position:absolute;inset:0;opacity:.75;background:linear-gradient(100deg,transparent 0%,var(--nm-superficie) 45%,transparent 90%);transform:translateX(-100%);animation:nmBrillo 1.35s ease-in-out infinite}
+.nm-fila-esq:nth-child(odd) .nm-linea::after{animation-delay:.15s}
+@keyframes nmBrillo{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+/* Reporte: PDF a la altura del título y períodos como el interruptor claro/oscuro, en una fila */
+.rep-seg{display:flex;width:100%;flex-wrap:nowrap;padding:4px;gap:4px;border-radius:999px;background:var(--verde-100);border:1px solid var(--verde-300);box-shadow:inset 0 2px 4px rgba(22,56,50,.08)}
+.rep-seg button{flex:1;min-width:0;border-radius:999px;padding:8px 6px;text-align:center}
+.rep-seg button.on{background:var(--verde-700);color:#fff;box-shadow:0 3px 8px rgba(22,56,50,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+body.dark-mode .rep-seg{background:var(--nm-campo);border-color:var(--verde-700)}
+body.dark-mode .rep-seg button{color:var(--verde-100)}
+body.dark-mode .rep-seg button.on{background:var(--verde-300);color:var(--verde-950)}
+@media (min-width:861px){.rep-seg{width:auto;display:inline-flex}.rep-seg button{flex:none;padding:8px 18px}}
+@media (max-width:860px){
+  .pg-tit:has(.rep-pdf){flex-wrap:nowrap;align-items:center}
+  .pg-tit:has(.rep-pdf) p{display:none}
+  .rep-pdf{flex:none;padding:10px 16px;min-height:0}
+  .rep-pdf>span:not(.ic){display:none}
+  .rep-seg button{font-size:13px;padding:9px 4px}
+  .nm-pasos li b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.nm-linea::after{animation:none;opacity:0}}
 </style>
 <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Telegram) -->
 <meta property="og:type" content="website">
@@ -802,16 +862,16 @@ body.dark-mode .tg-card{border-color:rgba(34,158,217,.35)}
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.45"></script>
+<script src="config.js?v=3.46"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.45"></script>
-<script src="facturas.js?v=3.45"></script>
-<script src="documentos.js?v=3.45"></script>
-<script src="chat.js?v=3.45"></script>
-<script src="notificaciones.js?v=3.45"></script>
-<script src="version-aviso.js" defer></script>
+<script src="app.js?v=3.46"></script>
+<script src="facturas.js?v=3.46"></script>
+<script src="documentos.js?v=3.46"></script>
+<script src="chat.js?v=3.46"></script>
+<script src="notificaciones.js?v=3.46"></script>
+<script src="version-aviso.js?v=3.46" defer></script>
 </body>
 </html>

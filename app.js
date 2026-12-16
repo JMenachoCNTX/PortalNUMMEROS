@@ -683,9 +683,10 @@
     return '<div class="vacio"><span class="vacio-img"><img src="marca/clasicos/' + f + '.jpg" alt="" loading="lazy"></span><b>' + t + '</b>' + (s || '') + '</div>';
   }
   /* v3.41 · Esqueleto mientras carga (forma gris con brillo) */
+  /* v3.46 · Esqueleto de tarjeta del manual NUMMEROS (.nm-esqueleto) */
   function esqueleto(filas) {
-    var f = ''; for (var i = 0; i < (filas || 4); i++) f += '<div class="sk-fila"><i class="sk" style="width:' + [70, 55, 80, 60, 65][i % 5] + '%"></i><i class="sk" style="width:' + [40, 50, 35, 45, 30][i % 5] + '%"></i><i class="sk" style="width:' + [55, 35, 45, 60, 50][i % 5] + '%"></i></div>';
-    return '<div class="nm-skel" aria-label="Cargando" role="status"><div class="sk-cab"></div>' + f + '</div>';
+    var f = ''; for (var i = 0; i < (filas || 4); i++) f += '<div class="nm-fila-esq"><span class="nm-linea ' + ['', 'media', 'corta', 'media', ''][i % 5] + '"></span><span class="nm-linea corta"></span></div>';
+    return '<div class="nm-esqueleto" role="status" aria-label="Cargando"><span class="nm-linea alta"></span>' + f + '</div>';
   }
 
   /* ── Bloques que se repiten ── */
@@ -796,7 +797,7 @@
   function recuadrosCobro() {
     var d = S.datos, r = d.resumen || {}, pend = r.pendientes || { cantidad: 0, total: 0 }, pag = r.pagados || { cantidad: 0, total: 0 }, ultimo = (d.historial || [])[0];
     return '<div class="nm-kpis">' +
-      '<div class="nm-kpi"><small>Por cobrar</small><b>' + bs(pend.total) + '</b><em>' + pend.cantidad + ' semana' + (pend.cantidad === 1 ? '' : 's') + ' pendiente' + (pend.cantidad === 1 ? '' : 's') + '</em></div>' +
+      '<div class="nm-kpi nm-relieve"><small>Por cobrar</small><b>' + bs(pend.total) + '</b><em>' + pend.cantidad + ' semana' + (pend.cantidad === 1 ? '' : 's') + ' pendiente' + (pend.cantidad === 1 ? '' : 's') + '</em></div>' +
       '<button class="nm-kpi" data-ir="historial"><small>Último pago</small><b>' + (ultimo ? bs(ultimo.importe) : '—') + '</b><em>' + (ultimo ? esc(ultimo.fechaPago || '') : 'Sin pagos aún') + '</em></button>' +
       '<button class="nm-kpi" data-ir="reporte"><small>Total cobrado</small><b>' + bs(pag.total) + '</b><em>' + pag.cantidad + ' pago' + (pag.cantidad === 1 ? '' : 's') + '</em></button>' +
     '</div>';
@@ -807,11 +808,16 @@
         '<div class="card"><div class="h2">Datos para facturar</div>' +
           '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '" aria-label="Copiar razón social" title="Copiar">' + ic('copiar') + '</button></div></div>' +
           '<div class="dato"><span>NIT</span><div><b class="num">' + esc(C.facturacion.nit) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.nit) + '" aria-label="Copiar NIT" title="Copiar">' + ic('copiar') + '</button></div></div>' +
-          '<div style="margin-top:14px"><button class="btn ancho" data-ir="facturas">' + ic('doc') + 'Subir mi factura</button></div>' +
         '</div>' +
-        '<div class="card"><div class="h2">Cuándo se paga</div><ul class="reglas">' +
-          (C.reglasPago || []).map(function (t) { return '<li>' + ic('reloj') + '<span>' + esc(t) + '</span></li>'; }).join('') +
-        '</ul></div>' +
+        /* v3.46 · Infografía de pasos (manual NUMMEROS) */
+        '<div class="card"><div class="h2">Cuándo se paga</div><ol class="nm-pasos">' +
+          [['Emites tu factura', 'A ' + esc(C.facturacion.razonSocial) + ' por el importe exacto de cada semana.'],
+           ['La subes al portal', 'En <b>Facturas</b>, hasta el <b>jueves a las 18:00</b>.'],
+           ['La revisamos', 'Al instante ves si quedó aprobada u observada.'],
+           ['Cobras', 'Por lo general el <b>viernes</b>; a veces el jueves después de las 19:00.']].map(function (p, i) {
+            return '<li><span class="nm-paso-n">0' + (i + 1) + '</span><div><b>' + p[0] + '</b><small>' + p[1] + '</small></div></li>';
+          }).join('') +
+        '</ol><p class="nm-pasos-nota">' + ic('reloj') + '<span>Si tu factura llega después del jueves a las 18:00 y está correcta, se paga la semana siguiente.</span></p></div>' +
       '</div>';
   }
   PAGINAS.guia = function () {
@@ -822,7 +828,7 @@
     var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
     return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
       alertaHabilitacion() + alertaPlazoNit() +
-      '<div class="solo-movil pend-kpis">' + recuadrosCobro() + (lista.length ? '<button class="btn ancho pend-subir" data-ir="facturas">' + ic('subir') + 'Subir factura</button>' : '') + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
+      '<div class="solo-movil pend-kpis">' + recuadrosCobro() + (lista.length ? '<button class="btn ancho pend-subir nm-accion" data-ir="facturas">' + ic('subir') + 'Subir factura</button>' : '') + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
       '<div class="solo-pc">' + bloquesGuia() + '</div>' +
       '<div class="card"><div class="h2">Detalle <small>' + lista.length + ' semana' + (lista.length === 1 ? '' : 's') + '</small></div>' +
         /* v3.44 · En el celular, cada semana es una fila limpia: semana, período e importe (sin «Pendiente» ni botón por fila) */
@@ -897,6 +903,8 @@
   /* ── Reporte completo (se descarga en PDF con reporte.js) ── */
   var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var PERIODOS = [['todo', 'Todo'], ['anio', 'Este año'], ['6m', 'Últimos 6 meses'], ['3m', 'Últimos 3 meses']];
+  /* v3.46 · En el celular los períodos van en una sola fila con nombres cortos */
+  var PERIODOS_CORTO = { todo: 'Todo', anio: 'Este año', '6m': '6 meses', '3m': '3 meses' };
   function fechaDe(t) {
     var m = String(t || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
     if (!m) return null;
@@ -931,9 +939,9 @@
     var R = datosReporte(S.periodo || 'todo'), d = R.datos;
     var fila = function (k, v) { return '<div class="dato"><span>' + k + '</span><div><b>' + v + '</b></div></div>'; };
     return titulo('Reporte', 'Toda tu información con CONTAX en un solo lugar.',
-        '<button class="btn" data-accion="pdf">' + ic('descargar') + 'Descargar PDF</button>') +
-      '<div class="segmento" role="tablist" aria-label="Período del reporte">' + PERIODOS.map(function (p) {
-        return '<button role="tab" aria-selected="' + (R.periodo === p[0]) + '" class="' + (R.periodo === p[0] ? 'on' : '') + '" data-periodo="' + p[0] + '">' + p[1] + '</button>';
+        '<button class="btn nm-accion rep-pdf" data-accion="pdf">' + ic('descargar') + '<span>Descargar </span>PDF</button>') +
+      '<div class="segmento rep-seg" role="tablist" aria-label="Período del reporte">' + PERIODOS.map(function (p) {
+        return '<button role="tab" aria-selected="' + (R.periodo === p[0]) + '" class="' + (R.periodo === p[0] ? 'on' : '') + '" data-periodo="' + p[0] + '"><span class="solo-pc">' + p[1] + '</span><span class="solo-movil">' + PERIODOS_CORTO[p[0]] + '</span></button>';
       }).join('') + '</div>' +
       '<div class="grid2">' +
         '<div class="card"><div class="h2">Mis datos</div>' +
@@ -943,7 +951,7 @@
           fila('Póliza de seguro', d.poliza ? '<span class="chip ok">Presentada</span>' : '<span class="chip pend">No presentada</span>') +
         '</div>' +
         '<div class="nm-kpis rep-kpis">' +
-          '<div class="nm-kpi"><small>Total cobrado</small><b>' + bs(R.total) + '</b><em>' + esc(R.nombrePeriodo.toLowerCase()) + '</em></div>' +
+          '<div class="nm-kpi nm-relieve"><small>Total cobrado</small><b>' + bs(R.total) + '</b><em>' + esc(R.nombrePeriodo.toLowerCase()) + '</em></div>' +
           '<div class="nm-kpi"><small>Pagos recibidos</small><b class="num">' + R.cantidad + '</b><em>semanas pagadas</em></div>' +
           '<div class="nm-kpi"><small>Promedio por pago</small><b>' + bs(R.promedio) + '</b><em>' + (R.mejor ? 'mejor: ' + bs(R.mejor.importe) : 'sin pagos aún') + '</em></div>' +
           '<div class="nm-kpi"><small>Por cobrar</small><b>' + bs(R.totalPendiente) + '</b><em>' + R.pendientes.length + ' semana' + (R.pendientes.length === 1 ? '' : 's') + '</em></div>' +

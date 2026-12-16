@@ -68,7 +68,7 @@
     var hoy = new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10), eeffYa = !CFG.eeffDesde || hoy >= CFG.eeffDesde;
     var desde = CFG.declaracionesDesde ? nombreMes(CFG.declaracionesDesde).toLowerCase() : '';
     return N.titulo('Mis documentos', 'Sube aquí tu documentación. El equipo de CONTAX la revisa y ves el estado de cada documento.') +
-      (docs == null ? '<div class="card">' + N.esqueleto(5) + '</div>' :
+      (docs == null ? N.esqueleto(5) :
       '<div class="card"><div class="h2">Inscripción <small>una sola vez</small></div>' +
         INSCRIPCION.map(function (x) { return fila(x[0], x[1], ''); }).join('') +
         (CFG.matriculaHasta ? '<p class="muted" style="font-size:13px;margin-top:6px">La Matrícula de Comercio de la gestión actual vence el ' + fechaCorta(CFG.matriculaHasta) + ': súbela actualizada.</p>' : '') +

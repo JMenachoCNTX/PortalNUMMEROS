@@ -3,7 +3,7 @@
    Lo único que normalmente se cambia a mano está aquí.
    ══════════════════════════════════════════════════════════ */
 window.PORTAL = {
-  version: '3.45',
+  version: '3.46',
   /* 3.37 · La Paz: días para abrir el NIT desde su primer pago (igual que CONTROL → La Paz · plazo NIT) */
   plazoNitLaPaz: 30,
 

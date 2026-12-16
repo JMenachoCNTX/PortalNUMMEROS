@@ -221,7 +221,7 @@
       '<ul class="reglas" style="margin-top:12px">' + rv.puntos.map(function (x) {
         return '<li style="color:' + (x.ok ? 'inherit' : 'var(--nm-error)') + '">' + ic(x.ok ? 'escudo' : 'alerta') + '<span>' + esc(x.t) + '</span></li>';
       }).join('') + '</ul>' +
-      (rv.todoBien ? '<button class="btn ancho" type="button" data-enviar style="margin-top:12px">' + ic('descargar') + 'Enviar factura</button>' :
+      (rv.todoBien ? '<button class="btn ancho nm-accion" type="button" data-enviar style="margin-top:12px">' + ic('descargar') + 'Enviar factura</button>' :
         '<p class="muted" style="margin-top:10px">Corrige la factura en el SIAT y vuelve a adjuntarla.</p>') +
       '<div class="nm-login-err" data-err role="alert"></div>' +
     '</div>';
