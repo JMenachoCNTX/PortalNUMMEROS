@@ -117,6 +117,15 @@
     var t = String(n || '').trim().toLowerCase().split(/\s+/)[0] || '';
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
+  function nombreCompleto(n) {
+    return String(n || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  /* v3.43 · Campana de notificaciones en la barra de arriba (celular); punto rojo si los avisos no están activos */
+  function campanaHdr() {
+    var e = window.NM_NOTIF ? window.NM_NOTIF.estado() : 'sin-soporte';
+    var falta = e === 'disponible' || e === 'bloqueadas' || e === 'instalar-iphone';
+    return '<button class="hdr-btn solo hdr-campana" data-ir="notificaciones" aria-label="Notificaciones" title="Notificaciones">' + ic('campana') + (falta ? '<em class="punto" aria-hidden="true"></em>' : '') + '</button>';
+  }
   function fechaTexto(f) {
     if (!f) return '';
     var d = f.toDate ? f.toDate() : new Date(f);
@@ -494,6 +503,7 @@
   ];
   var TABS = [
     { id: 'inicio', t: 'Inicio', i: 'inicio' },
+    { id: 'guia', t: 'Guía', i: 'info', nuevo: true },
     { id: 'pendientes', t: 'Pendientes', i: 'pendientes' },
     { id: 'facturas', t: 'Facturas', i: 'doc' },
     { id: 'tramites', t: 'Trámites', i: 'tramites' },
@@ -518,20 +528,21 @@
       (DEMO ? '<div class="demo-cinta">Modo demostración: estos datos son de ejemplo. Los datos reales aparecen cuando se conecte Firebase.</div>' : '') +
       '<header class="hdr">' +
         '<button class="hdr-brand" data-ir="inicio" aria-label="Ir al inicio"><img src="marca/logos/nummeros-logotipo-horizontal-' + (S.oscuro ? 'claro' : 'principal') + '.svg" alt="NUMMEROS">' +
-        '<span class="hdr-emp"><b>Portal CONTAX</b>' + esc(d.nombre || '') + ' · ID ' + esc(d.id || '') + '</span></button>' +
+        '<span class="hdr-emp"><b>Portal CONTAX</b>' + esc(d.nombre || '') + ' · ID ' + esc(d.id || '') + '</span>' +
+        /* v3.43 · En el celular el nombre y el ID van debajo del logo (así CONTAX sabe quién es cuando envían una captura) */
+        '<span class="hdr-id-movil"><b>' + esc(nombreCompleto(d.nombre)) + '</b><i>ID ' + esc(d.id || '') + '</i></span></button>' +
         '<div class="hdr-r">' +
           '<span class="hdr-sync">' + (ultimaSync() ? 'Datos al ' + fechaTexto(ultimaSync()) : '') + '</span>' +
           '<button class="tema-sw" data-accion="tema" role="switch" aria-checked="' + (S.oscuro ? 'true' : 'false') + '" aria-label="Modo oscuro" title="' + (S.oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro') + '"><span class="tema-sw-k">' + ic(S.oscuro ? 'luna' : 'sol') + '</span></button>' +
-          '<button class="hdr-btn" data-accion="salir">' + ic('salir') + 'Salir</button>' +
+          campanaHdr() +
+          '<button class="hdr-btn hdr-salir" data-accion="salir" aria-label="Salir" title="Salir">' + ic('salir') + '<span>Salir</span></button>' +
         '</div>' +
       '</header>' +
       '<div class="layout">' +
         '<nav class="nav" id="nav" aria-label="Menú"></nav>' +
         '<main class="cnt"><div class="cnt-in" id="pagina"></div></main>' +
       '</div>' +
-      '<nav class="tabbar" id="tabbar" aria-label="Menú"></nav>' +
-      /* Franja con nombre completo e ID: así CONTAX sabe quién es cuando envían una captura */
-      '<div class="id-movil" aria-label="Tus datos"><b>' + esc(String(d.nombre || '').toUpperCase()) + '</b><span>ID ' + esc(d.id || '') + '</span></div>';
+      '<nav class="tabbar" id="tabbar" aria-label="Menú"></nav>';
     var h = (location.hash || '').replace('#/', '');
     if (h === 'resumen') h = 'reporte';
     ir(PAGINAS[h] ? h : 'inicio', true);
@@ -617,10 +628,11 @@
       return '<button class="nav-link' + (S.pagina === m.id ? ' active' : '') + '" data-ir="' + m.id + '">' + ic(m.i) + '<span>' + m.t + '</span>' + c + '</button>';
     }).join('') +
       '<div class="nav-pie"><img src="marca/logos/nummeros-logotipo-firma-claro.svg" alt="NUMMEROS by CONTAX">Portal CONTAX · v' + esc(C.version) + '</div>';
-    var enMas = ['historial', 'documentos', 'reporte', 'preguntas', 'contacto', 'notificaciones', 'instalar', 'servicios', 'tutoriales'].indexOf(S.pagina) >= 0;
+    var enMas = ['historial', 'documentos', 'reporte', 'preguntas', 'contacto', 'instalar', 'servicios', 'tutoriales'].indexOf(S.pagina) >= 0;
     document.getElementById('tabbar').innerHTML = TABS.map(function (t) {
       var on = t.id === S.pagina || (t.id === 'mas' && enMas);
-      return '<button class="' + (on ? 'on' : '') + '" ' + (t.id === 'mas' ? 'data-accion="mas"' : 'data-ir="' + t.id + '"') + '><i>' + ic(t.i) + '</i>' + t.t + '</button>';
+      var nuevo = t.nuevo && leer('nm_visto_' + t.id) !== '1' ? '<em class="tab-nuevo">Nuevo</em>' : '';
+      return '<button class="' + (on ? 'on' : '') + '" ' + (t.id === 'mas' ? 'data-accion="mas"' : 'data-ir="' + t.id + '"') + '><i>' + ic(t.i) + nuevo + '</i>' + t.t + '</button>';
     }).join('');
   }
 
@@ -630,6 +642,7 @@
     pararCarrusel();
     if (S.grafico) { S.grafico.destroy(); S.grafico = null; }
     S.pagina = p;
+    if (p === 'guia') guardar('nm_visto_guia', '1');
     pintarMenus();
     var el = document.getElementById('pagina');
     el.innerHTML = PAGINAS[p]() + pie();
@@ -733,7 +746,7 @@
     var ultimo = (d.historial || [])[0];
     var tr = d.tramites || [];
     var enProceso = tr.filter(function (t) { return claseTramite(t) !== 'ok'; }).length;
-    return '' +
+    return '<div class="pg-inicio">' +
       alertaHabilitacion() + alertaPlazoNit() +
       '<div class="nm-inicio">' +
         '<section class="nm-inicio-hero"><div class="nm-patron" aria-hidden="true"></div>' +
@@ -749,10 +762,11 @@
           // Una escultura distinta cada vez que entra
           var lista = S.oscuro ? FOTOS_OSCURO : FOTOS, f = lista[Math.floor(Math.random() * lista.length)];
           return '<figure class="nm-inicio-foto"><img src="marca/clasicos/' + f.img + '.jpg"' + (f.pos ? ' style="object-position:' + f.pos + '"' : '') + ' alt="' + f.nombre + ', escultura griega de mármol">' +
+            '<div class="nm-hola-movil"><small>Portal CONTAX</small><b>Hola, ' + esc(nombreCompleto(d.nombre)) + '</b></div>' +
             '<figcaption>' + insignia(f) + '<div class="nm-frase">' + f.frase + '</div></figcaption></figure>';
         })() +
       '</div>' +
-      (window.NM_NOTIF ? window.NM_NOTIF.tarjeta() : '') +
+      (window.NM_NOTIF ? '<div class="solo-pc">' + window.NM_NOTIF.tarjeta() + '</div>' : '') +
       '<div id="carrusel"></div>' +
       '<div class="grid2">' +
         '<div class="card"><div class="h2">Póliza de seguro</div>' + tarjetaPoliza() + '</div>' +
@@ -762,15 +776,22 @@
               '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px"><span class="muted" style="font-size:13px">Último: ' + esc(tr[0].numero) + '</span>' + chipEstado(tr[0]) + '</div>'
             : '<p class="muted" style="margin-bottom:14px">Aún no enviaste ningún formulario. Desde aquí puedes pedir soporte, presentar tu póliza o solicitar devoluciones.</p>') +
           '<button class="btn sec chico" data-ir="tramites">Ver mis trámites</button></div>' +
-      '</div>';
+      '</div></div>';
   };
   DESPUES.inicio = function () { pintarCarrusel(); animarCifras(document.getElementById('pagina')); };
 
-  PAGINAS.pendientes = function () {
-    var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
-    return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
-      alertaHabilitacion() + alertaPlazoNit() +
-      '<div class="grid2">' +
+  /* v3.43 · Recuadros que estaban en el inicio (en el celular salen en Pendientes) */
+  function recuadrosCobro() {
+    var d = S.datos, r = d.resumen || {}, pend = r.pendientes || { cantidad: 0, total: 0 }, pag = r.pagados || { cantidad: 0, total: 0 }, ultimo = (d.historial || [])[0];
+    return '<div class="nm-kpis">' +
+      '<div class="nm-kpi"><small>Por cobrar</small><b>' + bs(pend.total) + '</b><em>' + pend.cantidad + ' semana' + (pend.cantidad === 1 ? '' : 's') + ' pendiente' + (pend.cantidad === 1 ? '' : 's') + '</em></div>' +
+      '<button class="nm-kpi" data-ir="historial"><small>Último pago</small><b>' + (ultimo ? bs(ultimo.importe) : '—') + '</b><em>' + (ultimo ? esc(ultimo.fechaPago || '') : 'Sin pagos aún') + '</em></button>' +
+      '<button class="nm-kpi" data-ir="reporte"><small>Total cobrado</small><b>' + bs(pag.total) + '</b><em>' + pag.cantidad + ' pago' + (pag.cantidad === 1 ? '' : 's') + '</em></button>' +
+    '</div>';
+  }
+  /* v3.43 · Datos para facturar y cuándo se paga (pestaña Guía; en la compu siguen también en Pendientes) */
+  function bloquesGuia() {
+    return '<div class="grid2">' +
         '<div class="card"><div class="h2">Datos para facturar</div>' +
           '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '">Copiar</button></div></div>' +
           '<div class="dato"><span>NIT</span><div><b class="num">' + esc(C.facturacion.nit) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.nit) + '">Copiar</button></div></div>' +
@@ -779,7 +800,17 @@
         '<div class="card"><div class="h2">Cuándo se paga</div><ul class="reglas">' +
           (C.reglasPago || []).map(function (t) { return '<li>' + ic('reloj') + '<span>' + esc(t) + '</span></li>'; }).join('') +
         '</ul></div>' +
-      '</div>' +
+      '</div>';
+  }
+  PAGINAS.guia = function () {
+    return titulo('Guía', 'Todo lo que necesitas para facturar y cobrar.') + bloquesGuia();
+  };
+  PAGINAS.pendientes = function () {
+    var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
+    return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
+      alertaHabilitacion() + alertaPlazoNit() +
+      '<div class="solo-movil pend-kpis">' + recuadrosCobro() + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
+      '<div class="solo-pc">' + bloquesGuia() + '</div>' +
       '<div class="card"><div class="h2">Detalle <small>' + lista.length + ' semana' + (lista.length === 1 ? '' : 's') + '</small></div>' +
         (lista.length
           ? '<div class="tabla-caja tabla-movil"><table><thead><tr><th>Semana</th><th>Período</th><th>Estado</th><th class="monto">Importe</th></tr></thead><tbody>' +
@@ -1141,12 +1172,12 @@
     var h = document.createElement('div');
     h.className = 'hoja-mas'; h.id = 'hojaMas';
     h.innerHTML = '<div class="fondo" data-accion="cerrarMas"></div><div class="hoja" role="dialog" aria-label="Más opciones"><div class="agarre"></div>' +
-      [['historial', 'Historial', 'historial'], ['reporte', 'Reporte', 'resumen'], ['documentos', 'Mis documentos', 'doc'], ['servicios', 'Ayuda con tu facturación', 'factura', 'servicios'], ['tutoriales', 'Tutoriales', 'video', 'tutoriales'], ['preguntas', 'Preguntas', 'preguntas'], ['contacto', 'Contacto', 'contacto'], ['notificaciones', 'Notificaciones', 'campana'], ['instalar', 'Instalar en el celular', 'instalar']].map(function (m) {
+      /* v3.43 · «Más» en mosaico; el modo oscuro, salir y las notificaciones ya están fijos arriba */
+      '<div class="mas-tit">Más opciones</div><div class="mas-grid">' +
+      [['contacto', 'Nuestro contacto', 'contacto', '', 'Pide nuestros servicios', 1], ['historial', 'Historial', 'historial', '', 'Pagos que ya recibiste'], ['reporte', 'Reporte', 'resumen', '', 'Resumen y PDF'], ['documentos', 'Mis documentos', 'doc', '', 'NIT, matrícula, ROE…'], ['servicios', 'Ayuda con tu facturación', 'factura', 'servicios', 'CONTAX te ayuda'], ['tutoriales', 'Tutoriales', 'video', 'tutoriales', 'Videos paso a paso'], ['preguntas', 'Preguntas', 'preguntas', '', 'Dudas frecuentes'], ['instalar', 'Instalar en el celular', 'instalar', '', 'Ábrelo como app']].map(function (m) {
         if (!seccionVisible(m[3])) return '';
-        return '<button class="nav-link" data-ir="' + m[0] + '">' + ic(m[2]) + '<span>' + m[1] + '</span>' + (seccionOculta(m[3]) ? '<span class="cuenta oculta">Oculta</span>' : '') + '</button>';
-      }).join('') +
-      '<button class="nav-link" data-accion="tema">' + ic(S.oscuro ? 'sol' : 'luna') + '<span>' + (S.oscuro ? 'Modo claro' : 'Modo oscuro') + '</span></button>' +
-      '<button class="nav-link" data-accion="salir" style="color:var(--nm-error)">' + ic('salir') + '<span>Salir</span></button></div>';
+        return '<button class="mas-item' + (m[5] ? ' destacado' : '') + (S.pagina === m[0] ? ' on' : '') + '" data-ir="' + m[0] + '"><i>' + ic(m[2]) + '</i><b>' + m[1] + '</b><small>' + m[4] + '</small>' + (seccionOculta(m[3]) ? '<span class="cuenta oculta">Oculta</span>' : '') + '</button>';
+      }).join('') + '</div></div>';
     document.body.appendChild(h);
   }
   function cerrarMas() { var h = document.getElementById('hojaMas'); if (h) h.remove(); }
@@ -1160,7 +1191,7 @@
     cont.setAttribute('aria-label', 'Anuncios de CONTAX');
     cont.innerHTML = lista.map(function (a, i) {
       var img = '<img src="' + esc(a.imagen) + '" alt="' + esc(a.titulo || 'Anuncio de CONTAX') + '" loading="lazy">';
-      return '<div class="slide' + (i ? '' : ' on') + '">' + (a.link ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + img + '</a>' : img) + '</div>';
+      return '<div class="slide' + (i ? '' : ' on') + '" style="--fondo:url(\'' + esc(a.imagen) + '\')">' + (a.link ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + img + '</a>' : img) + '</div>';
     }).join('') + (lista.length > 1
       ? '<button class="flecha izq" aria-label="Anterior" data-mover="-1">' + ic('flechaIzq') + '</button><button class="flecha der" aria-label="Siguiente" data-mover="1">' + ic('flechaDer') + '</button>' +
         '<div class="puntos">' + lista.map(function (a, i) { return '<button class="' + (i ? '' : 'on') + '" data-ir-slide="' + i + '" aria-label="Anuncio ' + (i + 1) + '"></button>'; }).join('') + '</div>'

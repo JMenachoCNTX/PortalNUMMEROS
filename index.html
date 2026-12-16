@@ -647,6 +647,86 @@ body.dark-mode .nm-skel .sk{background:linear-gradient(90deg,#123630 0%,#1B463D 
   .id-movil{background:var(--verde-800);border-top:1px solid rgba(142,182,155,.15)}
   body.dark-mode .id-movil{background:var(--verde-800)}
 }
+
+/* ══ v3.43 · Celular: barra de arriba con nombre e ID, inicio en dos mitades, Guía, «Más» en mosaico y botón Asistente ══ */
+.solo-movil,.hdr-id-movil,.hdr-campana,.nm-hola-movil{display:none}
+.hdr-campana{position:relative}
+.hdr-campana .punto{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#F04438;border:2px solid var(--nm-superficie)}
+.tab-nuevo{position:absolute;top:-7px;right:-12px;font:700 9px/1 var(--nm-display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;background:#F5B14C;color:var(--verde-950);padding:3px 6px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:nmLatido 2s ease-in-out infinite}
+@keyframes nmLatido{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.tab-nuevo{animation:none}}
+.pend-guia{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:12px 0 14px;padding:12px 14px;border-radius:16px;border:1px solid var(--verde-300);background:var(--verde-100);color:var(--verde-800);cursor:pointer;font:inherit}
+.pend-guia>.ic:first-child{width:34px;height:34px;padding:8px;border-radius:50%;background:var(--verde-700);color:#fff;flex:none}.pend-guia>.ic:last-child{flex:none}
+.pend-guia>span:not(.ic){flex:1;font-size:12.5px;line-height:1.35}
+.pend-guia b{display:block;font:700 15px var(--nm-display);letter-spacing:.01em}
+body.dark-mode .pend-guia{background:var(--nm-campo);border-color:var(--verde-700);color:var(--verde-100)}
+.mas-tit{font:700 18px var(--nm-display);padding:2px 8px 10px;color:var(--nm-texto)}
+.mas-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px}
+.mas-item{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--nm-borde);background:var(--nm-fondo);color:var(--nm-texto);cursor:pointer;font:inherit;min-height:96px}
+.mas-item i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--verde-100);color:var(--verde-700);margin-bottom:6px}
+.mas-item b{font:700 15px/1.15 var(--nm-display);letter-spacing:.01em}
+.mas-item small{font-size:12px;color:var(--nm-suave);line-height:1.3}
+.mas-item.on{border-color:var(--verde-300)}
+.mas-grid .mas-item:last-child:nth-child(even){grid-column:1/-1}
+.mas-item.destacado{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:0;background:var(--verde-900);border-color:var(--verde-900);color:#fff}
+.mas-item.destacado i{margin:0;background:var(--verde-300);color:var(--verde-950);flex:none}
+.mas-item.destacado b{font-size:17px}
+.mas-item.destacado small{color:var(--verde-300);margin-left:auto;text-align:right;max-width:40%}
+body.dark-mode .mas-item i{background:var(--nm-campo);color:var(--verde-300)}
+body.dark-mode .mas-item.destacado{background:var(--verde-700);border-color:var(--verde-700)}
+@media (max-width:860px){
+  .solo-movil{display:block}
+  .solo-pc{display:none!important}
+  /* Barra de arriba: logo con nombre e ID debajo, campana, tema y salir solo con ícono */
+  .hdr{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px;gap:8px}
+  .hdr-brand{flex-direction:column;align-items:flex-start;gap:3px;padding:2px 4px;min-width:0;flex:1}
+  .hdr-id-movil{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0;font-size:11.5px;line-height:1.2;color:var(--nm-suave)}
+  .hdr-id-movil b{font:600 12px var(--nm-display);letter-spacing:.02em;color:var(--nm-texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hdr-id-movil i{font:700 10.5px var(--nm-display);font-style:normal;letter-spacing:.04em;flex:none;background:var(--verde-100);color:var(--verde-800);padding:2px 7px;border-radius:999px}
+  body.dark-mode .hdr-id-movil i{background:var(--nm-campo);color:var(--verde-100)}
+  .hdr-r{gap:6px;flex:none}
+  .hdr-campana{display:inline-flex}
+  .hdr-r .hdr-btn.solo,.hdr-salir{width:36px;height:36px;min-height:36px;padding:0;justify-content:center;border-radius:50%}
+  .hdr-salir>span:not(.ic){display:none}
+  .tema-sw{width:52px;height:30px}.tema-sw-k{width:22px;height:22px}.tema-sw[aria-checked="true"] .tema-sw-k{transform:translateX(22px)}
+  /* Sin la franja de abajo con el nombre (ahora va arriba) */
+  .id-movil{display:none!important}
+  .cnt{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  /* Inicio: la imagen arriba (media pantalla) y la publicidad abajo */
+  .pg-inicio>.aviso,.pg-inicio .nm-inicio-hero,.pg-inicio>.grid2{display:none}
+  .pg-inicio .nm-inicio{display:block;margin-bottom:12px}
+  .pg-inicio .nm-inicio-foto{height:calc((100dvh - 64px - 64px - 60px - env(safe-area-inset-bottom)) / 2);min-height:220px}
+  .nm-hola-movil{display:block;position:absolute;top:14px;left:14px;right:14px;z-index:1}
+  .nm-hola-movil small{display:inline-block;font:700 10.5px var(--nm-display);letter-spacing:.14em;text-transform:uppercase;color:var(--verde-700);background:rgba(255,255,255,.85);padding:3px 9px;border-radius:999px}
+  .nm-hola-movil b{display:block;margin-top:6px;font:700 25px/1.05 var(--nm-display);color:var(--verde-950);text-shadow:0 1px 12px rgba(255,255,255,.9);max-width:85%;text-wrap:balance}
+  body.dark-mode .nm-hola-movil b{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+  body.dark-mode .nm-hola-movil small{background:rgba(5,31,32,.7);color:var(--verde-300)}
+  .pg-inicio .carrusel{aspect-ratio:auto;height:calc((100dvh - 64px - 64px - 60px - env(safe-area-inset-bottom)) / 2);min-height:200px;margin-bottom:0;background:var(--verde-950)}
+  .pg-inicio .carrusel .slide::before{content:"";position:absolute;inset:-30px;background:var(--fondo) center/cover;filter:blur(22px) brightness(.75) saturate(1.2)}
+  .pg-inicio .carrusel .slide a{position:relative;z-index:1}
+  .pg-inicio .carrusel .slide img{position:relative;z-index:1;object-fit:contain}
+  .pg-inicio .carrusel .flecha,.pg-inicio .carrusel .puntos{z-index:2}
+  .pg-inicio + .pie-version{display:none}
+  /* Pendientes: los recuadros que salieron del inicio */
+  .pend-kpis{margin-bottom:4px}
+  .pend-kpis .nm-kpis{grid-template-columns:1fr 1fr}
+  .pend-kpis .nm-kpi:first-child{grid-column:1/-1}
+  .pend-kpis .nm-kpi:last-child{grid-column:auto}
+  .pend-kpis .nm-kpi{padding:12px 14px 10px}
+  .pend-kpis .nm-kpi b{font-size:20px}
+  .pend-kpis .nm-kpi:first-child b{font-size:26px}
+  /* Barra de abajo con 6 pestañas */
+  .tabbar button{font-size:10.5px}
+  .tabbar button i{position:relative;width:44px}
+  /* Botón del asistente: círculo de marca con aro, arriba de la barra de abajo */
+  .chat-btn{right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;padding:0;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#2E6B5A,#0B2B26);box-shadow:0 10px 24px rgba(5,31,32,.35),0 0 0 3px rgba(142,182,155,.55)}
+  .chat-btn>span:not(.ic){display:none}
+  .chat-btn .ic,.chat-btn .ic svg{width:24px;height:24px}
+  .chat-btn::after{content:"";position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:#8EB69B;border:2px solid #0B2B26}
+  body.dark-mode .chat-btn{background:linear-gradient(145deg,#A9CDB4,#8EB69B);color:var(--verde-950);box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 3px rgba(35,83,71,.8)}
+  body.dark-mode .chat-btn::after{background:#235347;border-color:#8EB69B}
+  #nmAvisos{bottom:calc(146px + env(safe-area-inset-bottom))}
+}
 </style>
 <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Telegram) -->
 <meta property="og:type" content="website">
@@ -669,16 +749,16 @@ body.dark-mode .nm-skel .sk{background:linear-gradient(90deg,#123630 0%,#1B463D 
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.42"></script>
+<script src="config.js?v=3.43"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.42"></script>
-<script src="facturas.js?v=3.42"></script>
-<script src="documentos.js?v=3.42"></script>
-<script src="chat.js?v=3.42"></script>
-<script src="notificaciones.js?v=3.42"></script>
+<script src="app.js?v=3.43"></script>
+<script src="facturas.js?v=3.43"></script>
+<script src="documentos.js?v=3.43"></script>
+<script src="chat.js?v=3.43"></script>
+<script src="notificaciones.js?v=3.43"></script>
 <script src="version-aviso.js" defer></script>
 </body>
 </html>
