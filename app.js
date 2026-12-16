@@ -124,10 +124,22 @@
     function z(x) { return (x < 10 ? '0' : '') + x; }
     return z(d.getDate()) + '/' + z(d.getMonth() + 1) + ' a las ' + z(d.getHours()) + ':' + z(d.getMinutes());
   }
-  function aviso(msg) {
+  /* v3.41 · Avisos en la esquina con ícono, barrita de tiempo y ✕ (se van solos) */
+  function aviso(msg, tipo) {
+    msg = String(msg || '');
+    if (!tipo) tipo = /^(no se|no pud|error|falta|sin nit|escribe|demostraci)/i.test(msg) ? (/^demostraci/i.test(msg) ? 'info' : 'err') : 'ok';
+    var caja = document.getElementById('nmAvisos');
+    if (!caja) { caja = document.createElement('div'); caja.id = 'nmAvisos'; caja.setAttribute('aria-live', 'polite'); document.body.appendChild(caja); }
+    while (caja.children.length >= 3) caja.firstChild.remove();
+    var ms = Math.min(9000, Math.max(3200, 1800 + msg.length * 45));
     var t = document.createElement('div');
-    t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2400);
+    t.className = 'toast nm-av ' + tipo; t.setAttribute('role', tipo === 'err' ? 'alert' : 'status');
+    t.innerHTML = '<i>' + (tipo === 'err' ? '!' : tipo === 'info' ? 'i' : '✓') + '</i><span></span><button type="button" aria-label="Cerrar">×</button><u style="animation-duration:' + ms + 'ms"></u>';
+    t.querySelector('span').textContent = msg;
+    caja.appendChild(t);
+    var fin = setTimeout(quitar, ms);
+    function quitar() { clearTimeout(fin); t.classList.add('fuera'); setTimeout(function () { t.remove(); }, 250); }
+    t.querySelector('button').onclick = quitar;
   }
   function wa(numero, texto) {
     return 'https://wa.me/' + numero + (texto ? '?text=' + encodeURIComponent(texto) : '');
@@ -509,7 +521,7 @@
         '<span class="hdr-emp"><b>Portal CONTAX</b>' + esc(d.nombre || '') + ' · ID ' + esc(d.id || '') + '</span></button>' +
         '<div class="hdr-r">' +
           '<span class="hdr-sync">' + (ultimaSync() ? 'Datos al ' + fechaTexto(ultimaSync()) : '') + '</span>' +
-          '<button class="hdr-btn solo" data-accion="tema" aria-label="Cambiar modo claro u oscuro">' + ic(S.oscuro ? 'sol' : 'luna') + '</button>' +
+          '<button class="tema-sw" data-accion="tema" role="switch" aria-checked="' + (S.oscuro ? 'true' : 'false') + '" aria-label="Modo oscuro" title="' + (S.oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro') + '"><span class="tema-sw-k">' + ic(S.oscuro ? 'luna' : 'sol') + '</span></button>' +
           '<button class="hdr-btn" data-accion="salir">' + ic('salir') + 'Salir</button>' +
         '</div>' +
       '</header>' +
@@ -640,7 +652,16 @@
   function titulo(t, sub, extra) {
     return '<div class="pg-tit"><div><h1>' + t + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (extra || '') + '</div>';
   }
-  function vacio(t, s) { return '<div class="vacio"><b>' + t + '</b>' + (s || '') + '</div>'; }
+  /* v3.41 · Pantalla vacía con un clásico de la marca */
+  function vacio(t, s) {
+    var f = /busca|filtr|coincid|encontr/i.test(t + ' ' + (s || '')) ? 'arquimedes-pensando' : 'euclides-lentes';
+    return '<div class="vacio"><span class="vacio-img"><img src="marca/clasicos/' + f + '.jpg" alt="" loading="lazy"></span><b>' + t + '</b>' + (s || '') + '</div>';
+  }
+  /* v3.41 · Esqueleto mientras carga (forma gris con brillo) */
+  function esqueleto(filas) {
+    var f = ''; for (var i = 0; i < (filas || 4); i++) f += '<div class="sk-fila"><i class="sk" style="width:' + [70, 55, 80, 60, 65][i % 5] + '%"></i><i class="sk" style="width:' + [40, 50, 35, 45, 30][i % 5] + '%"></i><i class="sk" style="width:' + [55, 35, 45, 60, 50][i % 5] + '%"></i></div>';
+    return '<div class="nm-skel" aria-label="Cargando" role="status"><div class="sk-cab"></div>' + f + '</div>';
+  }
 
   /* ── Bloques que se repiten ── */
   function alertaHabilitacion() {
@@ -1318,7 +1339,7 @@
   /* Lo que usan facturas.js, reporte.js, chat.js y notificaciones.js */
   var API = window.NM = {
     S: S, C: C, DEMO: DEMO, db: function () { return db; }, auth: function () { return auth; },
-    esc: esc, ic: ic, bs: bs, numero: numero, titulo: titulo, vacio: vacio, aviso: aviso, ir: ir,
+    esc: esc, ic: ic, bs: bs, numero: numero, titulo: titulo, vacio: vacio, esqueleto: esqueleto, aviso: aviso, ir: ir,
     PAGINAS: PAGINAS, DESPUES: DESPUES, formatoAviso: formatoAviso, telVisible: telVisible,
     aplicarContenido: aplicarContenido, vigente: vigente, idSeguro: idSeguro, cargarScript: cargarScript, pedirNit: pedirNit,
     fechaTexto: fechaTexto, chipEstado: chipEstado, anilloBoton: anilloBoton,

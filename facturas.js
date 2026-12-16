@@ -119,7 +119,7 @@
         '</div>' +
       '</div>' +
       '<div class="card"><div class="h2">Facturas enviadas <small>' + (lista ? lista.length : '') + '</small></div>' +
-        (lista == null ? '<p class="muted">Cargando tus facturas…</p>' : lista.length ? tabla() : N.vacio('Aún no subiste facturas', 'Las que subas aparecerán aquí con su estado.')) +
+        (lista == null ? N.esqueleto(4) : lista.length ? tabla() : N.vacio('Aún no subiste facturas', 'Las que subas aparecerán aquí con su estado.')) +
       '</div>';
   };
 

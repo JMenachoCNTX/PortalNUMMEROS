@@ -543,6 +543,89 @@ body.dark-mode .msg.ia strong{color:var(--verde-100)}
   .chat-panel{right:0;left:0;bottom:0;width:100%;height:calc(100% - 40px);height:calc(100dvh - 40px);border-radius:20px 20px 0 0}
   .chat-form{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+/* ══ v3.41 · Estética como el Panel (v183–v190) ══ */
+/* Botones píldora */
+.btn{border-radius:999px;transition:filter .15s,transform .15s,box-shadow .15s}
+.btn:hover{filter:none;background:#2E6B5A;border-color:#2E6B5A;transform:translateY(-1px);box-shadow:0 6px 16px rgba(35,83,71,.28)}
+.btn:active{transform:none;box-shadow:none}
+.btn.sec{background:var(--verde-100);border-color:var(--verde-300);color:var(--verde-800)}
+.btn.sec:hover{background:#CBEAD2;border-color:#6F9A7D;box-shadow:0 6px 14px rgba(35,83,71,.14)}
+body.dark-mode .btn:hover{background:#A9CDB4;border-color:#A9CDB4}
+body.dark-mode .btn.sec{background:var(--nm-campo);border-color:var(--verde-700);color:var(--verde-100)}
+body.dark-mode .btn.sec:hover{background:#1D4A41;border-color:var(--verde-300)}
+.btn.wa:hover{background:#1EBE5A;border-color:#1EBE5A}
+.btn.peligro:hover{background:#9B1C13;border-color:#9B1C13}
+.hdr-btn,.copiar{border-radius:999px}
+.modal-pie .btn{border-radius:999px}
+/* Interruptor claro / oscuro */
+.tema-sw{position:relative;width:58px;height:32px;border-radius:999px;border:1px solid var(--verde-300);background:var(--verde-100);cursor:pointer;padding:0;flex:none;transition:background .2s,border-color .2s}
+.tema-sw-k{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;color:#B7791F;display:grid;place-items:center;box-shadow:0 2px 6px rgba(5,31,32,.25);transition:transform .25s cubic-bezier(.2,.8,.3,1),background .2s,color .2s}
+.tema-sw-k .ic{width:15px;height:15px}
+.tema-sw[aria-checked="true"]{background:var(--verde-950);border-color:var(--verde-700)}
+.tema-sw[aria-checked="true"] .tema-sw-k{transform:translateX(26px);background:var(--verde-300);color:var(--verde-950)}
+/* Listas desplegables */
+.fm-campo select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23235347' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+body.dark-mode .fm-campo select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238EB69B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.fm-campo input:focus,.fm-campo select:focus,.fm-campo textarea:focus,.nm-campo input:focus,.buscar input:focus{outline:none;border-color:var(--nm-acento);box-shadow:0 0 0 3px rgba(35,83,71,.15)}
+/* Pestañas segmentadas (Reporte) */
+.segmento{display:inline-flex;gap:3px;padding:4px;border-radius:999px;background:var(--verde-100);border:1px solid var(--verde-300);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.segmento button{border:0;background:transparent;color:var(--verde-800);padding:7px 16px;font:600 13.5px var(--nm-cuerpo);letter-spacing:0;white-space:nowrap;transition:background .15s,color .15s}
+.segmento button:hover:not(.on){background:rgba(35,83,71,.08)}
+.segmento button.on{background:var(--verde-700);color:#fff;box-shadow:0 2px 8px rgba(35,83,71,.3)}
+body.dark-mode .segmento{background:var(--nm-campo);border-color:var(--verde-700)}
+body.dark-mode .segmento button{color:var(--verde-100)}
+body.dark-mode .segmento button.on{background:var(--verde-300);color:var(--verde-950)}
+/* Menú lateral: píldoras con el ícono en una perilla */
+.nav-link{border-radius:999px;padding:5px 12px 5px 5px;gap:10px;font-weight:600}
+.nav-link>.ic{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;padding:7px;transition:background .15s,color .15s}
+body.dark-mode .nav-link>.ic{background:rgba(142,182,155,.1)}
+.nav-link.active,.nav-link.active:hover,body.dark-mode .nav-link.active:hover{background:#fff;color:var(--verde-800);box-shadow:0 2px 8px rgba(5,31,32,.08)}
+.nav-link.active>.ic{background:var(--verde-700);color:#fff}
+body.dark-mode .nav-link.active,body.dark-mode .nav-link.active:hover{background:var(--nm-campo);color:var(--verde-100);box-shadow:none}
+body.dark-mode .nav-link.active>.ic{background:var(--verde-300);color:var(--verde-950)}
+.nav-link.active .cuenta{background:var(--verde-100);color:var(--verde-800)}
+.hoja-mas .nav-link{padding:6px 14px 6px 6px}
+/* Tablas con un mismo diseño */
+.tabla-caja{border-radius:14px;box-shadow:var(--nm-sombra)}
+th{background:var(--verde-800);color:#fff;font:600 12px var(--nm-display);letter-spacing:.08em;border-bottom:0;padding:11px 14px}
+body.dark-mode th{background:var(--verde-950);color:var(--verde-100)}
+tbody tr{transition:background .12s}
+tbody tr:hover td{background:rgba(142,182,155,.16)}
+/* Recuadros de números */
+.nm-kpi{position:relative;overflow:hidden;background:var(--nm-superficie);border-radius:16px;padding:16px 16px 14px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.nm-kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--verde-700),var(--verde-300))}
+.nm-kpi b{font-weight:700}
+button.nm-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(5,31,32,.10);border-color:var(--verde-300)}
+/* Avisos en la esquina */
+#nmAvisos{position:fixed;right:20px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3000;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast.nm-av{position:relative;left:auto;bottom:auto;transform:none;pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:240px;max-width:min(380px,calc(100vw - 28px));padding:11px 12px 13px;border-radius:14px;background:var(--nm-superficie);color:var(--nm-texto);border:1px solid var(--nm-borde);border-left:5px solid var(--verde-700);font:500 14px/1.4 var(--nm-cuerpo);overflow:hidden;animation:nmAvEntra .28s cubic-bezier(.2,.8,.3,1)}
+.toast.nm-av i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--nm-display);font-style:normal;background:var(--verde-700);color:#fff}
+.toast.nm-av span{flex:1}
+.toast.nm-av button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--nm-suave);font-size:18px;line-height:1;cursor:pointer}
+.toast.nm-av button:hover{background:var(--nm-campo)}
+.toast.nm-av u{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--verde-300);transform-origin:left;animation:nmAvBarra linear forwards}
+.toast.nm-av:hover u{animation-play-state:paused}
+.toast.nm-av.err{border-left-color:var(--nm-error)}.toast.nm-av.err i{background:var(--nm-error)}.toast.nm-av.err u{background:var(--nm-error-borde)}
+.toast.nm-av.info{border-left-color:var(--verde-300)}.toast.nm-av.info i{background:var(--verde-300);color:var(--verde-950)}
+.toast.nm-av.fuera{opacity:0;transform:translateX(30px);transition:opacity .25s,transform .25s}
+@keyframes nmAvEntra{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes nmAvBarra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:860px){#nmAvisos{left:14px;right:14px;align-items:stretch;bottom:calc(158px + env(safe-area-inset-bottom))}.toast.nm-av{max-width:none}}
+/* Pantallas vacías con un clásico de la marca */
+.vacio{padding:26px 16px 30px}
+.vacio-img{display:block;width:112px;height:112px;margin:0 auto 12px;border-radius:50%;overflow:hidden;border:4px solid var(--verde-100);box-shadow:0 6px 18px rgba(5,31,32,.12);background:var(--verde-100)}
+.vacio-img img{width:100%;height:100%;object-fit:cover;display:block}
+body.dark-mode .vacio-img{border-color:var(--verde-700)}
+/* Esqueleto mientras carga */
+.nm-skel{border:1px solid var(--nm-borde);border-radius:14px;overflow:hidden;background:var(--nm-superficie)}
+.nm-skel .sk-cab{height:40px;background:var(--verde-800);opacity:.85}
+body.dark-mode .nm-skel .sk-cab{background:var(--verde-950)}
+.nm-skel .sk-fila{display:grid;grid-template-columns:2fr 1.2fr 1fr;gap:18px;padding:15px 14px;border-top:1px solid var(--nm-borde)}
+.nm-skel .sk{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,#E4EFE7 0%,#F3F9F4 40%,#E4EFE7 80%);background-size:300% 100%;animation:nmSk 1.3s ease-in-out infinite}
+body.dark-mode .nm-skel .sk{background:linear-gradient(90deg,#123630 0%,#1B463D 40%,#123630 80%);background-size:300% 100%}
+@keyframes nmSk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.nm-skel .sk,.toast.nm-av u{animation:none}}
 </style>
 <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Telegram) -->
 <meta property="og:type" content="website">
@@ -565,16 +648,16 @@ body.dark-mode .msg.ia strong{color:var(--verde-100)}
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.40"></script>
+<script src="config.js?v=3.41"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.40"></script>
-<script src="facturas.js?v=3.40"></script>
-<script src="documentos.js?v=3.40"></script>
-<script src="chat.js?v=3.40"></script>
-<script src="notificaciones.js?v=3.40"></script>
+<script src="app.js?v=3.41"></script>
+<script src="facturas.js?v=3.41"></script>
+<script src="documentos.js?v=3.41"></script>
+<script src="chat.js?v=3.41"></script>
+<script src="notificaciones.js?v=3.41"></script>
 <script src="version-aviso.js" defer></script>
 </body>
 </html>
