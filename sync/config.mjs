@@ -110,7 +110,7 @@ export const CORREO_ADMIN = 'admin@portalnummeros.app';
    que debe estar compartido como LECTOR con la cuenta de servicio del robot. Si nada se puede leer, se salta sin romper nada. */
 export const BANCOS = {
   /* Primero se lee la base propia de CONTROL (proyecto Firebase «control--nummeros»: colección `padron`,
-     que guarda BDYango, y `cuentas` con origen «manual», que manda). Solo lectura, ~10 documentos por vuelta. */
+     que guarda BDYango, y `cuentas` con origen «manual», que manda). Solo lectura, ~10 documentos por vuelta (permiso «Lector de Cloud Datastore» dado el 16/12/2026). */
   controlProyecto: 'control--nummeros',
   archivoId: '18LUKvNl6FwiKap8j2HOpA8LsgCHuPXgqi5ZY6QALgBU',
   hojas: ['Activation/Deactivation SCZ', 'Activation/Desactivation CBBA', 'Activation/Desactivation LPZ']
