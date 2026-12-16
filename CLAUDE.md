@@ -32,7 +32,7 @@ CONTAX (NUMMEROS by CONTAX), para los repartidores que cobra **MILTHAGOR S.R.L.*
 - **Reglas:** el robot de sincronización intenta publicar `firestore.rules` al cambiar; si no, se pegan a mano en la consola de Firebase (`portal-nummeros`).
 - **Apps Script viejo:** se pega a mano `apps-script-migracion/` y se crea una nueva versión de la implementación.
 - Aviso de nueva versión: `version-aviso.js` (copia del de `NUMMEROS_CRM`) muestra «Hay una nueva versión · Actualizar ahora» al publicar; no hay que tocar nada.
-- Versiones: `version` en `config.js` (hoy 3.44) y "(v3.x)" en el mensaje del commit.
+- Versiones: `version` en `config.js` (hoy 3.45) y "(v3.x)" en el mensaje del commit.
 
 ## Cuidados importantes
 - **El repositorio es PÚBLICO.** El `.json` de la cuenta de servicio y las claves van **solo** en GitHub → Settings → Secrets, nunca en archivos.
@@ -78,3 +78,4 @@ CONTAX (NUMMEROS by CONTAX), para los repartidores que cobra **MILTHAGOR S.R.L.*
   - La etiqueta «Nuevo» de Guía se ve siempre. La campana (`data-accion="campana"`) abre Notificaciones y, si ya está ahí, vuelve al Inicio.
   - Pendientes: los recuadros vuelven a tener las cifras animadas (`DESPUES.pendientes` → `animarCifras`), botón «Subir factura» y un detalle nuevo (`.pend-lista`): semana en un recuadro, período e importe, sin el chip «Pendiente» (solo sale si es otro estado, como «Factura recibida» o «Falta factura») y sin «Adjuntar factura» en cada fila; total en una franja oscura. La tabla de antes sigue en la compu.
   - Botones de copiar (Guía y Facturas) solo con el ícono. Mis facturas ya no muestra «Datos para facturar» en el celular (están en la Guía).
+- **3.45 (16/12/2026):** en el celular se quitó «Más» de la barra de abajo (quedan Inicio, Guía, Pendientes, Facturas, Trámites; lo demás está en la barra de arriba `SUBNAV`, ya sin Preguntas). La **Guía** incluye las preguntas frecuentes con su buscador (`faqHTML(true)`, `DESPUES.guia`); la página Preguntas sigue existiendo para la compu. **Contacto:** se quitó el recuadro «Facturas» y se agregó «Telegram · Asistente de CONTAX» (`config.js → telegramChatbot`, usuario del bot sin @; vacío = botón «Muy pronto», abre `t.me/<bot>?start=portal`). **Reporte:** el gráfico (`configGrafico`) tiene degradado de marca, barras que crecen una tras otra y, al tocarlo, se abre en pantalla completa (`graficoGrande`, `.graf-full`, Esc o ✕ para cerrar).

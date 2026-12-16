@@ -760,6 +760,26 @@ body.dark-mode .copiar{background:var(--nm-campo);border-color:var(--verde-700);
   .pend-total b{font:700 22px var(--nm-display)}
   body.dark-mode .pend-total{background:var(--verde-700)}
 }
+
+/* ══ v3.45 · Telegram en Contacto y gráfico del Reporte con efecto y en pantalla completa ══ */
+.btn.tg{background:#229ED9;border-color:#229ED9;color:#fff}
+.btn.tg:hover{background:#1B8BC0;border-color:#1B8BC0}
+.btn.tg[aria-disabled="true"]{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.tg-card{border-color:#BFE3F4}
+body.dark-mode .tg-card{border-color:rgba(34,158,217,.35)}
+.graf-ampliable{display:block;width:100%;border:0;background:transparent;padding:0;cursor:zoom-in;border-radius:14px;transition:background .2s}
+.graf-ampliable:hover{background:rgba(142,182,155,.08)}
+.graf-lupa{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:999px;background:var(--verde-900);color:var(--verde-100);font:600 12px var(--nm-display);letter-spacing:.03em;box-shadow:0 4px 12px rgba(5,31,32,.25);pointer-events:none;animation:nmLupa 2.6s ease-in-out 1.2s 2}
+.graf-lupa .ic{width:14px;height:14px;color:var(--verde-300)}
+@keyframes nmLupa{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.graf-full{position:fixed;inset:0;z-index:3500;background:var(--nm-fondo);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));animation:nmGrafEntra .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes nmGrafEntra{from{opacity:0;transform:scale(.94)}}
+.graf-full-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 12px;border-bottom:1px solid var(--nm-borde);margin-bottom:12px}
+.graf-full-cab small{display:block;font:600 11px var(--nm-display);letter-spacing:.14em;text-transform:uppercase;color:var(--nm-acento)}
+.graf-full-cab b{font:700 22px var(--nm-display)}
+.graf-full-x{width:42px;height:42px;border-radius:50%;border:0;background:var(--verde-900);color:#fff;font-size:24px;line-height:1;cursor:pointer;flex:none}
+.graf-full-cv{position:relative;flex:1;min-height:0}
+@media (prefers-reduced-motion:reduce){.graf-lupa,.graf-full{animation:none}}
 </style>
 <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Telegram) -->
 <meta property="og:type" content="website">
@@ -782,16 +802,16 @@ body.dark-mode .copiar{background:var(--nm-campo);border-color:var(--verde-700);
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.44"></script>
+<script src="config.js?v=3.45"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.44"></script>
-<script src="facturas.js?v=3.44"></script>
-<script src="documentos.js?v=3.44"></script>
-<script src="chat.js?v=3.44"></script>
-<script src="notificaciones.js?v=3.44"></script>
+<script src="app.js?v=3.45"></script>
+<script src="facturas.js?v=3.45"></script>
+<script src="documentos.js?v=3.45"></script>
+<script src="chat.js?v=3.45"></script>
+<script src="notificaciones.js?v=3.45"></script>
 <script src="version-aviso.js" defer></script>
 </body>
 </html>

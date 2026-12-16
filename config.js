@@ -3,7 +3,7 @@
    Lo único que normalmente se cambia a mano está aquí.
    ══════════════════════════════════════════════════════════ */
 window.PORTAL = {
-  version: '3.44',
+  version: '3.45',
   /* 3.37 · La Paz: días para abrir el NIT desde su primer pago (igual que CONTROL → La Paz · plazo NIT) */
   plazoNitLaPaz: 30,
 
@@ -30,6 +30,9 @@ window.PORTAL = {
 
   /* Bot de Telegram de CONTAX (usuario sin @, p. ej. 'ContaxAvisosBot'). Vacío = no se muestra en Notificaciones. */
   telegramBot: '',
+
+  /* Chatbot de CONTAX en Telegram para escribirnos (usuario sin @, p. ej. 'ContaxBot'). Vacío = el botón dice «Muy pronto». */
+  telegramChatbot: '',
 
   /* Asistente con IA (DeepSeek a través de Cloudflare). Vacío = apagado. */
   ia: { url: 'https://portal-nummeros-ia.jhonnymenacho04.workers.dev' },

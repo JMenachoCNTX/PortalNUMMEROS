@@ -43,6 +43,7 @@
     escudo: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
     buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     flechaIzq: '<path d="m15 6-6 6 6 6"/>',
+    ampliar: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     flechaDer: '<path d="m9 6 6 6-6 6"/>',
     reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
@@ -64,6 +65,7 @@
     video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
     campana: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    telegram: '<path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/>',
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     enviar: '<path d="M4 12 20 4l-6 16-3-7z"/>',
     whatsapp: '<path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5 5 16.2a8.5 8.5 0 1 1 15.5-4.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2.2-1-1 .9a5 5 0 0 1-2.6-2.6l.9-1-1-2.2z"/>'
@@ -502,14 +504,13 @@
     { id: 'instalar', t: 'Instalar en el celular', i: 'instalar' }
   ];
   /* v3.44 · Segunda barra (arriba) en el celular con las pestañas que no entran abajo */
-  var SUBNAV = [['historial', 'Historial', 'historial'], ['reporte', 'Reporte', 'resumen'], ['documentos', 'Mis documentos', 'doc'], ['contacto', 'Nuestro contacto', 'contacto'], ['servicios', 'Ayuda con tu facturación', 'factura', 'servicios'], ['tutoriales', 'Tutoriales', 'video', 'tutoriales'], ['preguntas', 'Preguntas', 'preguntas'], ['instalar', 'Instalar', 'instalar']];
+  var SUBNAV = [['historial', 'Historial', 'historial'], ['reporte', 'Reporte', 'resumen'], ['documentos', 'Mis documentos', 'doc'], ['contacto', 'Nuestro contacto', 'contacto'], ['servicios', 'Ayuda con tu facturación', 'factura', 'servicios'], ['tutoriales', 'Tutoriales', 'video', 'tutoriales'], ['instalar', 'Instalar', 'instalar']];
   var TABS = [
     { id: 'inicio', t: 'Inicio', i: 'inicio' },
     { id: 'guia', t: 'Guía', i: 'info', nuevo: true },
     { id: 'pendientes', t: 'Pendientes', i: 'pendientes' },
     { id: 'facturas', t: 'Facturas', i: 'doc' },
-    { id: 'tramites', t: 'Trámites', i: 'tramites' },
-    { id: 'mas', t: 'Más', i: 'mas' }
+    { id: 'tramites', t: 'Trámites', i: 'tramites' }
   ];
 
   function seccionVisible(k) { return !k || (C.secciones && C.secciones[k]); }
@@ -814,8 +815,9 @@
       '</div>';
   }
   PAGINAS.guia = function () {
-    return titulo('Guía', 'Todo lo que necesitas para facturar y cobrar.') + bloquesGuia();
+    return titulo('Guía', 'Todo lo que necesitas para facturar y cobrar, y las dudas más comunes.') + bloquesGuia() + faqHTML(true);
   };
+  DESPUES.guia = function () { DESPUES.preguntas(); };
   PAGINAS.pendientes = function () {
     var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
     return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
@@ -948,7 +950,7 @@
         '</div>' +
       '</div>' +
       '<div class="card"><div class="h2">Cobrado por mes <small>' + esc(R.nombrePeriodo) + '</small></div>' +
-        (R.meses.length ? '<div class="grafico"><canvas id="grafico" aria-label="Gráfico de lo cobrado por mes"></canvas></div>' +
+        (R.meses.length ? '<button type="button" class="grafico graf-ampliable" data-accion="grafGrande" aria-label="Ver el gráfico en pantalla completa"><canvas id="grafico" aria-label="Gráfico de lo cobrado por mes"></canvas><span class="graf-lupa">' + ic('ampliar') + 'Toca para ampliar</span></button>' +
           '<div class="tabla-caja tabla-movil" style="margin-top:14px"><table><thead><tr><th>Mes</th><th class="num">Pagos</th><th class="monto">Total</th></tr></thead><tbody>' +
           R.meses.slice().reverse().map(function (m) { return '<tr><td data-et="Mes"><b>' + m.nombre + '</b></td><td data-et="Pagos" class="num">' + m.pagos + '</td><td class="monto" data-et="Total">' + bs(m.total) + '</td></tr>'; }).join('') +
           '</tbody></table></div>'
@@ -980,27 +982,52 @@
     function dibujar() {
       if (!window.Chart) { setTimeout(dibujar, 300); return; }
       if (!document.body.contains(cv)) return;
-      var css = getComputedStyle(document.body);
-      var suave = css.getPropertyValue('--nm-suave').trim(), borde = css.getPropertyValue('--nm-borde').trim();
-      S.grafico = new Chart(cv, {
-        type: 'bar',
-        data: {
-          labels: R.meses.map(function (m) { return m.corto; }),
-          datasets: [{ label: 'Cobrado', data: R.meses.map(function (m) { return Math.round(m.total * 100) / 100; }),
-            backgroundColor: S.oscuro ? '#8EB69B' : '#235347', borderRadius: 6, maxBarThickness: 42 }]
-        },
-        options: {
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return bs(c.parsed.y); } } } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: suave, font: { family: 'Questrial' } } },
-            y: { grid: { color: borde }, border: { display: false }, ticks: { color: suave, font: { family: 'Questrial' }, callback: function (v) { return 'Bs ' + v; } } }
-          }
-        }
-      });
+      S.grafico = new Chart(cv, configGrafico(R, false));
     }
     dibujar();
   };
+  /* v3.45 · Gráfico con degradado de marca, barras que crecen una tras otra y versión grande */
+  function configGrafico(R, grande) {
+    var css = getComputedStyle(document.body);
+    var suave = css.getPropertyValue('--nm-suave').trim(), borde = css.getPropertyValue('--nm-borde').trim();
+    var top = S.oscuro ? '#DAF1DE' : '#2E6B5A', base = S.oscuro ? '#8EB69B' : '#163832';
+    function degradado(ctx) {
+      var a = ctx.chart.chartArea; if (!a) return base;
+      var g = ctx.chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, base); g.addColorStop(1, top); return g;
+    }
+    var fuente = { family: 'Questrial', size: grande ? 14 : 12 };
+    return {
+      type: 'bar',
+      data: {
+        labels: R.meses.map(function (m) { return grande ? m.nombre : m.corto; }),
+        datasets: [{ label: 'Cobrado', data: R.meses.map(function (m) { return Math.round(m.total * 100) / 100; }),
+          backgroundColor: degradado, hoverBackgroundColor: S.oscuro ? '#FFFFFF' : '#8EB69B', borderRadius: grande ? 10 : 8, borderSkipped: false, maxBarThickness: grande ? 64 : 42 }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        animation: { duration: 900, easing: 'easeOutQuart', delay: function (c) { return c.type === 'data' && c.mode === 'default' ? c.dataIndex * 90 : 0; } },
+        animations: { y: { from: function (c) { return c.chart.scales.y ? c.chart.scales.y.getPixelForValue(0) : 0; } } },
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0B2B26', titleColor: '#DAF1DE', bodyColor: '#fff', padding: 10, cornerRadius: 10, displayColors: false, titleFont: { family: 'Akshar', size: 14 }, bodyFont: { family: 'Akshar', size: 16 }, callbacks: { label: function (c) { return bs(c.parsed.y); } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: suave, font: fuente } },
+          y: { grid: { color: borde }, border: { display: false }, ticks: { color: suave, font: fuente, callback: function (v) { return 'Bs ' + v; } } }
+        }
+      }
+    };
+  }
+  function graficoGrande() {
+    if (!window.Chart) return;
+    var R = datosReporte(S.periodo || 'todo'); if (!R.meses.length) return;
+    var m = document.createElement('div');
+    m.className = 'graf-full'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Cobrado por mes');
+    m.innerHTML = '<div class="graf-full-cab"><div><small>Cobrado por mes</small><b>' + esc(R.nombrePeriodo) + ' · ' + bs(R.total) + '</b></div><button type="button" class="graf-full-x" aria-label="Cerrar">×</button></div><div class="graf-full-cv"><canvas></canvas></div>';
+    document.body.appendChild(m);
+    var ch = new Chart(m.querySelector('canvas'), configGrafico(R, true));
+    function cerrar() { ch.destroy(); m.remove(); document.removeEventListener('keydown', esc_); }
+    function esc_(e) { if (e.key === 'Escape') cerrar(); }
+    m.querySelector('.graf-full-x').onclick = cerrar;
+    document.addEventListener('keydown', esc_);
+  }
 
   /* ── Trámites ── */
   /* Estado de un pago pendiente (sin emojis, con color) */
@@ -1049,9 +1076,12 @@
 
   /* ── Preguntas frecuentes ── */
   PAGINAS.preguntas = function () {
+    return titulo('Preguntas frecuentes', 'Respuestas rápidas a las dudas más comunes.') + faqHTML();
+  };
+  /* v3.45 · Las preguntas frecuentes también van dentro de la Guía */
+  function faqHTML(conTitulo) {
     var cats = (S.publico && S.publico.preguntas) || [], enc = S.publico && S.publico.encuesta;
-    return titulo('Preguntas frecuentes', 'Respuestas rápidas a las dudas más comunes.') +
-      '<div class="card"><div class="buscar">' + ic('buscar') + '<input id="buscarFaq" type="search" placeholder="Busca tu duda, por ejemplo: factura" aria-label="Buscar en preguntas"></div>' +
+    return '<div class="card">' + (conTitulo ? '<div class="h2">Preguntas frecuentes</div>' : '') + '<div class="buscar">' + ic('buscar') + '<input id="buscarFaq" type="search" placeholder="Busca tu duda, por ejemplo: factura" aria-label="Buscar en preguntas"></div>' +
         '<div id="listaFaq">' + (cats.length ? cats.map(function (c) {
           return '<div class="faq-grupo"><div class="faq-cat">' + esc(c.nombre) + '</div>' + c.preguntas.map(function (q) {
             return '<details class="faq"><summary>' + esc(q.p) + '</summary><div>' + conEnlaces(q.r) + '</div></details>';
@@ -1135,12 +1165,14 @@
         '<div class="wa-card"><span class="et">Consultas</span><span class="tel">' + telVisible(C.whatsappGeneral) + '</span>' +
           '<p class="muted">Dudas sobre tus pagos, trámites, NIT, Matrícula de Comercio o ROE.</p>' +
           '<a class="btn wa" href="' + wa(C.whatsappGeneral, 'Hola CONTAX, soy ' + (S.datos.nombre || '') + ' (ID ' + (S.datos.id || '') + ').') + '" target="_blank" rel="noopener">' + ic('whatsapp') + 'Escribir por WhatsApp</a></div>' +
-        '<div class="wa-card"><span class="et">Facturas</span><span class="tel">Desde el portal</span>' +
-          '<p class="muted">Las facturas se suben en PDF, foto o captura en <b>Mis facturas</b>. Ahí ves al instante si fue aprobada u observada.</p>' +
-          '<button class="btn sec" data-ir="facturas">' + ic('doc') + 'Subir factura</button></div>' +
+        /* v3.45 · Telegram (el chatbot de CONTAX); el usuario del bot va en config.js → telegramChatbot */
+        '<div class="wa-card tg-card"><span class="et">Telegram · Asistente de CONTAX</span><span class="tel">' + (C.telegramChatbot ? '@' + esc(C.telegramChatbot) : 'Muy pronto') + '</span>' +
+          '<p class="muted">Pregunta lo que necesites a cualquier hora: te responde nuestro asistente y, si hace falta, te pasa con una persona.</p>' +
+          (C.telegramChatbot ? '<a class="btn tg" href="https://t.me/' + encodeURIComponent(C.telegramChatbot) + '?start=portal" target="_blank" rel="noopener">' + ic('telegram') + 'Escribir por Telegram</a>'
+            : '<span class="btn tg" aria-disabled="true">' + ic('telegram') + 'Muy pronto en Telegram</span>') + '</div>' +
       '</div>' +
       '<div class="card" style="margin-top:14px"><div class="h2">Antes de escribirnos</div><ul class="reglas">' +
-        '<li>' + ic('info') + '<span>Revisa <b>Preguntas</b>: ahí están las dudas más comunes.</span></li>' +
+        '<li>' + ic('info') + '<span>Revisa la <b>Guía</b>: ahí están las dudas más comunes.</span></li>' +
         '<li>' + ic('tramites') + '<span>Para un problema con un pago, abre un trámite de <b>Soporte</b> en <b>Mis trámites</b>. Así queda registrado y ves la respuesta.</span></li>' +
         '<li>' + ic('reloj') + '<span>Tus datos en el portal se actualizan cada 15 minutos.</span></li>' +
       '</ul></div>';
@@ -1310,6 +1342,7 @@
     var acc = a.getAttribute('data-accion');
     if (acc === 'salir') { cerrarMas(); salir(); }
     else if (acc === 'mas') abrirMas();
+    else if (acc === 'grafGrande') graficoGrande();
     else if (acc === 'campana') { cerrarMas(); ir(S.pagina === 'notificaciones' ? 'inicio' : 'notificaciones'); }
     else if (acc === 'cerrarMas') cerrarMas();
     else if (acc === 'recargar') location.reload();
