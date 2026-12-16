@@ -102,22 +102,13 @@
         'Mira el motivo en el pago y escríbenos para resolverlo. Apenas lo tengamos, emitimos tu factura.</div></div>' : '') +
       (pagadas ? '<div class="aviso alerta">' + ic('alerta') + '<div><b>Tienes ' + pagadas + (pagadas === 1 ? ' pago que ya se pagó' : ' pagos que ya se pagaron') + ' pero falta su factura</b>' +
         'El pago está hecho, pero la factura sigue pendiente de emisión. Emítela en el SIAT y adjúntala abajo, en ese pago.</div></div>' : '') +
-      '<div class="grid2">' +
+      '<div>' +
         '<div class="card"><div class="h2">Subir factura</div>' +
           (!S.perfil && !N.DEMO ? '<p style="margin-bottom:12px">Para subir facturas primero registra tu NIT. Lo pedimos una sola vez.</p><button class="btn ancho" data-pedir-nit>' + ic('doc') + 'Registrar mi NIT</button>' :
             libres.length ? formulario(libres) :
             N.vacio(pend.length || ((S.datos || {}).porEmitir || []).length ? 'Todos tus pagos ya tienen factura' : 'No tienes semanas pendientes', 'Cuando registremos una semana nueva podrás subir su factura aquí.')) +
         '</div>' +
-        /* v3.44 · En el celular los datos para facturar están en la Guía */
-        '<div class="card solo-pc"><div class="h2">Datos para facturar</div>' +
-          '<div class="dato"><span>Razón social</span><div><b>' + esc(C.facturacion.razonSocial) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.razonSocial) + '">Copiar</button></div></div>' +
-          '<div class="dato"><span>NIT</span><div><b class="num">' + esc(C.facturacion.nit) + '</b><button class="copiar" data-copiar="' + esc(C.facturacion.nit) + '">Copiar</button></div></div>' +
-          '<ul class="reglas" style="margin-top:12px">' +
-            '<li>' + ic('doc') + '<span>Sube el <b>PDF, una foto o una captura</b> de tu factura: leemos solos el número, la fecha, el NIT y el importe. En fotos y capturas <b>todos los datos deben leerse bien</b>.</span></li>' +
-            '<li>' + ic('escudo') + '<span><b>Una factura por cada pago</b>, por el importe exacto de ese pago, a nombre de MILTHAGOR y emitida con tu NIT registrado' + (S.perfil ? ' (<b class="num">' + esc(S.perfil.nit) + '</b>)' : '') + '. Adjúntala con el botón de ese pago.</span></li>' +
-            '<li>' + ic('info') + '<span>Si una factura queda <b>Observada</b>, lee el motivo, corrígela y súbela de nuevo.</span></li>' +
-          '</ul>' +
-        '</div>' +
+        /* v3.48 · Los datos para facturar están en la Guía (celular, tablet y compu) */
       '</div>' +
       '<div class="card"><div class="h2">Facturas enviadas <small>' + (lista ? lista.length : '') + '</small></div>' +
         (lista == null ? N.esqueleto(4) : lista.length ? tabla() : N.vacio('Aún no subiste facturas', 'Las que subas aparecerán aquí con su estado.')) +

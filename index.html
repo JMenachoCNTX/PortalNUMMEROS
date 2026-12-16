@@ -781,6 +781,55 @@ body.dark-mode .tg-card{border-color:rgba(34,158,217,.35)}
 .graf-full-cv{position:relative;flex:1;min-height:0}
 @media (prefers-reduced-motion:reduce){.graf-lupa,.graf-full{animation:none}}
 
+
+/* ══ v3.48 · Lo del celular también en tablet y compu: Pendientes, Inicio, campana y Guía en el menú ══ */
+.pend-kpis{margin-bottom:4px}
+.pend-kpis .nm-kpi:last-child{grid-column:auto}
+.pend-kpis .nm-kpi{padding:12px 14px 10px}
+.pend-kpis .nm-kpi b{font-size:20px}
+.pend-kpis .nm-kpi:first-child b{font-size:26px}
+.pend-subir{margin:10px 0 0;min-height:48px;font-size:16px}
+.pend-lista{margin:-4px 0 0}
+.pend-fila{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--nm-borde)}
+.pend-sem{flex:none;width:58px;height:58px;border-radius:16px;background:var(--verde-100);color:var(--verde-800);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pend-sem small{font:600 9.5px var(--nm-display);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.pend-sem b{font:700 24px var(--nm-display);margin-top:2px}
+body.dark-mode .pend-sem{background:var(--nm-campo);color:var(--verde-100)}
+.pend-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pend-info>b{font:600 15px var(--nm-display);letter-spacing:.01em}
+.pend-info small{font-size:12px;color:var(--nm-suave);line-height:1.35}
+.pend-imp{flex:none;font:700 18px var(--nm-display);text-align:right}
+.pend-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--verde-900);color:#fff}
+.pend-total span{font:600 14px var(--nm-display);letter-spacing:.04em;color:var(--verde-300)}
+.pend-total b{font:700 22px var(--nm-display)}
+body.dark-mode .pend-total{background:var(--verde-700)}
+.hdr-campana{display:inline-flex}
+.nav-link .nav-nuevo{margin-left:auto;font:700 9.5px/1 var(--nm-display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;background:#F5B14C;color:var(--verde-950);padding:4px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:nmLatido 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.nav-link .nav-nuevo{animation:none}}
+@media (min-width:861px){
+  .pend-kpis .nm-kpis{grid-template-columns:1.4fr 1fr 1fr}
+  .pend-kpis .nm-kpi:first-child b{font-size:30px}
+
+  .pend-subir{max-width:420px}
+  /* Inicio: la imagen y la publicidad lado a lado, a pantalla completa */
+  .pg-inicio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:stretch}
+  .pg-inicio>.aviso,.pg-inicio .nm-inicio-hero,.pg-inicio>.grid2{display:none}
+  .pg-inicio .nm-inicio{display:contents}
+  .pg-inicio .nm-inicio-foto,.pg-inicio .carrusel{height:calc(100vh - 150px);min-height:420px;margin:0}
+  .pg-inicio #carrusel:empty{display:none}
+  .pg-inicio:has(#carrusel:empty) .nm-inicio-foto{grid-column:1/-1}
+  .pg-inicio .nm-hola-movil{display:block;position:absolute;top:22px;left:22px;right:22px;z-index:1}
+  .pg-inicio .nm-hola-movil small{display:inline-block;font:700 11.5px var(--nm-display);letter-spacing:.14em;text-transform:uppercase;color:var(--verde-700);background:rgba(255,255,255,.85);padding:4px 11px;border-radius:999px}
+  .pg-inicio .nm-hola-movil b{display:block;margin-top:8px;font:700 38px/1.05 var(--nm-display);color:var(--verde-950);text-shadow:0 1px 14px rgba(255,255,255,.9);max-width:85%;text-wrap:balance}
+  body.dark-mode .pg-inicio .nm-hola-movil b{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+  body.dark-mode .pg-inicio .nm-hola-movil small{background:rgba(5,31,32,.7);color:var(--verde-300)}
+  .pg-inicio .carrusel{aspect-ratio:auto;background:var(--verde-950)}
+  .pg-inicio .carrusel .slide::before{content:"";position:absolute;inset:-30px;background:var(--fondo) center/cover;filter:blur(22px) brightness(.75) saturate(1.2)}
+  .pg-inicio .carrusel .slide a{position:relative;z-index:1}
+  .pg-inicio .carrusel .slide img{position:relative;z-index:1;object-fit:contain}
+  .pg-inicio .carrusel .flecha,.pg-inicio .carrusel .puntos{z-index:2}
+}
+
 /* ══ v3.46 · Componentes del manual NUMMEROS: cifra en relieve, botón de acción, etiquetas por rubro, infografía de pasos y esqueleto de tarjeta ══ */
 /* Cifra en relieve: placa oscura con degradado, filo de luz y sombra larga en diagonal */
 .nm-kpi.nm-relieve{background:linear-gradient(225deg,#1F4A40 0%,#0B2B26 70%);border:0;color:#DAF1DE;box-shadow:-10px 14px 28px rgba(5,31,32,.35),inset 1px -1px 0 rgba(255,255,255,.06),inset -1px 1px 0 rgba(255,255,255,.28)}
@@ -873,16 +922,16 @@ body.dark-mode .rep-tabla tbody tr:nth-child(even) td{background:rgba(142,182,15
 </div>
 <noscript><p style="padding:24px;text-align:center">Para usar el Portal CONTAX necesitas activar JavaScript en tu navegador.</p></noscript>
 
-<script src="config.js?v=3.47"></script>
+<script src="config.js?v=3.48"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="app.js?v=3.47"></script>
-<script src="facturas.js?v=3.47"></script>
-<script src="documentos.js?v=3.47"></script>
-<script src="chat.js?v=3.47"></script>
-<script src="notificaciones.js?v=3.47"></script>
-<script src="version-aviso.js?v=3.47" defer></script>
+<script src="app.js?v=3.48"></script>
+<script src="facturas.js?v=3.48"></script>
+<script src="documentos.js?v=3.48"></script>
+<script src="chat.js?v=3.48"></script>
+<script src="notificaciones.js?v=3.48"></script>
+<script src="version-aviso.js?v=3.48" defer></script>
 </body>
 </html>

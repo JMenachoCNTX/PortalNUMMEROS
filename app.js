@@ -489,6 +489,7 @@
   var MENU = [
     { sec: 'Mis pagos' },
     { id: 'inicio', t: 'Inicio', i: 'inicio' },
+    { id: 'guia', t: 'Guía', i: 'info', nuevo: true },
     { id: 'pendientes', t: 'Pendientes', i: 'pendientes' },
     { id: 'facturas', t: 'Mis facturas', i: 'doc' },
     { id: 'historial', t: 'Historial', i: 'historial' },
@@ -498,9 +499,8 @@
     { id: 'tramites', t: 'Mis trámites', i: 'tramites' },
     { id: 'servicios', t: 'Ayuda con tu facturación', i: 'factura', seccion: 'servicios' },
     { id: 'tutoriales', t: 'Tutoriales', i: 'video', seccion: 'tutoriales' },
-    { id: 'preguntas', t: 'Preguntas', i: 'preguntas' },
-    { id: 'contacto', t: 'Contacto', i: 'contacto' },
-    { id: 'notificaciones', t: 'Notificaciones', i: 'campana' },
+    /* v3.48 · Preguntas está en la Guía y Notificaciones en la campana de arriba (igual que en el celular) */
+    { id: 'contacto', t: 'Nuestro contacto', i: 'contacto' },
     { id: 'instalar', t: 'Instalar en el celular', i: 'instalar' }
   ];
   /* v3.44 · Segunda barra (arriba) en el celular con las pestañas que no entran abajo */
@@ -629,7 +629,7 @@
       if (m.sec) return '<span class="nav-sec">' + m.sec + '</span>';
       var c = n[m.id] ? '<span class="cuenta">' + n[m.id] + '</span>' : '';
       if (seccionOculta(m.seccion)) c = '<span class="cuenta oculta">Oculta</span>';
-      return '<button class="nav-link' + (S.pagina === m.id ? ' active' : '') + '" data-ir="' + m.id + '">' + ic(m.i) + '<span>' + m.t + '</span>' + c + '</button>';
+      return '<button class="nav-link' + (S.pagina === m.id ? ' active' : '') + '" data-ir="' + m.id + '">' + ic(m.i) + '<span>' + m.t + '</span>' + (m.nuevo ? '<em class="nav-nuevo">Nuevo</em>' : '') + c + '</button>';
     }).join('') +
       '<div class="nav-pie"><img src="marca/logos/nummeros-logotipo-firma-claro.svg" alt="NUMMEROS by CONTAX">Portal CONTAX · v' + esc(C.version) + '</div>';
     var cb = document.querySelector('.hdr-campana'); if (cb) cb.classList.toggle('on', S.pagina === 'notificaciones');
@@ -779,7 +779,7 @@
             '<figcaption>' + insignia(f) + '<div class="nm-frase">' + f.frase + '</div></figcaption></figure>';
         })() +
       '</div>' +
-      (window.NM_NOTIF ? '<div class="solo-pc">' + window.NM_NOTIF.tarjeta() + '</div>' : '') +
+
       '<div id="carrusel"></div>' +
       '<div class="grid2">' +
         '<div class="card"><div class="h2">Póliza de seguro</div>' + tarjetaPoliza() + '</div>' +
@@ -833,24 +833,16 @@
     var d = S.datos, lista = d.pendientes || [], r = (d.resumen || {}).pendientes || { total: 0 };
     return titulo('Pagos pendientes', 'Semanas registradas que todavía no fueron abonadas.') +
       alertaHabilitacion() + alertaPlazoNit() +
-      '<div class="solo-movil pend-kpis">' + recuadrosCobro() + (lista.length ? '<button class="btn ancho pend-subir nm-accion" data-ir="facturas">' + ic('subir') + 'Subir factura</button>' : '') + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
-      '<div class="solo-pc">' + bloquesGuia() + '</div>' +
+      '<div class="pend-kpis">' + recuadrosCobro() + (lista.length ? '<button class="btn ancho pend-subir nm-accion" data-ir="facturas">' + ic('subir') + 'Subir factura</button>' : '') + '<button class="pend-guia" data-ir="guia">' + ic('info') + '<span><b>¿Cómo facturo y cuándo me pagan?</b>Datos para facturar y fechas de pago en la Guía</span>' + ic('flechaDer') + '</button></div>' +
       '<div class="card"><div class="h2">Detalle <small>' + lista.length + ' semana' + (lista.length === 1 ? '' : 's') + '</small></div>' +
-        /* v3.44 · En el celular, cada semana es una fila limpia: semana, período e importe (sin «Pendiente» ni botón por fila) */
-        (lista.length ? '<div class="pend-lista solo-movil">' + lista.map(function (p) {
+        /* v3.44 (v3.48 también en la compu) · Cada semana es una fila limpia: semana, período e importe (sin «Pendiente» ni botón por fila) */
+        (lista.length ? '<div class="pend-lista">' + lista.map(function (p) {
             var u = String(p.estado || '').toUpperCase(), extra = !u.trim() || (/PENDIENTE/.test(u) && !/RECIB|ENVIADO|RETEN|OBSERV/.test(u)) ? '' : chipPendiente(p.estado), nota = p.tipo ? notaSemana(p) : '';
             return '<div class="pend-fila"><span class="pend-sem"><small>Semana</small><b class="num">' + esc(numSemana(p.semana)) + '</b></span>' +
               '<span class="pend-info"><b>' + esc(p.rango) + '</b>' + (extra ? '<span>' + extra + '</span>' : '') + (nota ? '<small>' + esc(nota) + '</small>' : '') + '</span>' +
               '<span class="pend-imp num">' + bs(p.importe) + '</span></div>';
           }).join('') + '<div class="pend-total"><span>Total por cobrar</span><b class="num">' + bs(r.total) + '</b></div></div>' : '') +
-        (lista.length
-          ? '<div class="tabla-caja tabla-movil solo-pc"><table><thead><tr><th>Semana</th><th>Período</th><th>Estado</th><th class="monto">Importe</th></tr></thead><tbody>' +
-            lista.map(function (p) {
-              return '<tr><td data-et="Semana"><b class="num">' + esc(p.semana) + '</b></td><td data-et="Período">' + esc(p.rango) + '</td>' +
-                '<td data-et="Estado">' + chipPendiente(p.estado) + (p.tipo && notaSemana(p) ? '<small class="muted" style="display:block;margin-top:4px">' + esc(notaSemana(p)) + '</small>' : '') +
-                  (!p.enPlanilla ? '<button class="btn sec chico" data-ir="facturas" style="margin-top:6px">' + ic('doc') + 'Adjuntar factura</button>' : '') + '</td><td class="monto" data-et="Importe">' + bs(p.importe) + '</td></tr>';
-            }).join('') +
-            '</tbody><tfoot><tr><td colspan="3">Total por cobrar</td><td class="monto" data-et="Total por cobrar">' + bs(r.total) + '</td></tr></tfoot></table></div>'
+        (lista.length ? ''
           : vacio('No tienes pagos pendientes', 'Cuando registremos una semana nueva aparecerá aquí.')) +
       '</div>';
   };
